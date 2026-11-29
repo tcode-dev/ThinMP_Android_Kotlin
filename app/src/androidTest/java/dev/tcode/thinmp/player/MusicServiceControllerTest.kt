@@ -1,8 +1,10 @@
 package dev.tcode.thinmp.player
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.provider.MediaStore
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -19,11 +21,17 @@ import dev.tcode.thinmp.repository.SongRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+private const val LONG_SONG_TITLE = "thinmp_test_controller_long"
+private const val LONG_SONG_SECONDS = 10
+private const val SAMPLE_RATE = 8000
 
 /**
  * 通知、ロック画面、ヘッドセットからの操作を、それらと同じくMediaController経由で確かめる。
@@ -33,6 +41,7 @@ import org.junit.runner.RunWith
  * リピートとシャッフルの変更は、アプリから操作したときと同じく保存されなければならない。
  *
  * シークのテストは端末に音声ファイルが2つ必要で、なければ失敗する(tools/push-test-audio.sh)。
+ * テスト用の音声は2秒なので、それより長い曲が要るテストは自分で曲を作る。
  * 設定のテストは再生しない。
  */
 @RunWith(AndroidJUnit4::class)
@@ -66,6 +75,7 @@ class MusicServiceControllerTest {
         context.stopService(Intent(context, MusicService::class.java))
         scenario.close()
         resetConfig()
+        deleteLongSong()
     }
 
     @Test
@@ -133,12 +143,10 @@ class MusicServiceControllerTest {
      */
     @Test
     fun previousAfterThreeSecondsRestartsTheSong() {
-        val songs = twoSongs()
+        val songs = listOf(twoSongs().first(), longSong())
 
         startPlaying(songs, 1)
         awaitIndex(1)
-        await("the duration never became known") { onMain { controller.duration } > 0 }
-        assumeTrue("needs a song longer than five seconds", onMain { controller.duration } > 5_000)
         await("the song never got past three seconds") { onMain { controller.currentPosition } > 3_500 }
 
         onMain { controller.seekToPrevious() }
@@ -169,6 +177,59 @@ class MusicServiceControllerTest {
         assertHasAudio(songs.size, 2)
 
         return songs.take(2)
+    }
+
+    /**
+     * 3秒を過ぎるまで鳴らしても終わらない曲を、MediaStoreに入れる。
+     * 再生するので中身のあるファイルが要り、WAVを書き込む。
+     * 無音にしているのは、聞かせる必要がないからだ。
+     */
+    private fun longSong(): SongModel {
+        deleteLongSong()
+
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "$LONG_SONG_TITLE.wav")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/")
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav")
+            put(MediaStore.Audio.Media.TITLE, LONG_SONG_TITLE)
+            put(MediaStore.Audio.Media.IS_MUSIC, 1)
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+
+        assertNotNull("could not insert the long song", uri)
+        resolver.openOutputStream(uri!!)!!.use { it.write(silentWav(LONG_SONG_SECONDS)) }
+        resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
+
+        val song = runBlocking { SongRepository(context).findAll() }.firstOrNull { it.name == LONG_SONG_TITLE }
+
+        assertNotNull("MediaStore did not list the long song", song)
+
+        return song!!
+    }
+
+    /**
+     * 前回の実行がtearDownの前に止まっていても影響しないよう、挿入の前にも呼ぶ。
+     */
+    private fun deleteLongSong() {
+        context.contentResolver.delete(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.Audio.Media.TITLE} = ?", arrayOf(LONG_SONG_TITLE)
+        )
+    }
+
+    /**
+     * 8kHz、16ビット、モノラルのPCM。
+     */
+    private fun silentWav(seconds: Int): ByteArray {
+        val dataSize = SAMPLE_RATE * seconds * 2
+        val buffer = ByteBuffer.allocate(44 + dataSize).order(ByteOrder.LITTLE_ENDIAN)
+
+        buffer.put("RIFF".toByteArray()).putInt(36 + dataSize).put("WAVE".toByteArray())
+        buffer.put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(SAMPLE_RATE).putInt(SAMPLE_RATE * 2).putShort(2).putShort(16)
+        buffer.put("data".toByteArray()).putInt(dataSize)
+
+        return buffer.array()
     }
 
     private suspend fun resetConfig() {

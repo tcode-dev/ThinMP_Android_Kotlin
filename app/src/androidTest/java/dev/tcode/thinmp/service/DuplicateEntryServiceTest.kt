@@ -1,7 +1,9 @@
 package dev.tcode.thinmp.service
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
+import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -23,11 +25,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CopyOnWriteArrayList
+
+private const val TITLE_PREFIX = "thinmp_test_duplicate_"
+private const val ARTIST_PREFIX = "thinmp_test_duplicate_artist_"
 
 /**
  * これらのサービスは、idの件数とMediaStoreの行数が一致するまで再取得するのではなく、
@@ -40,6 +44,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * MediaStoreはidの順に返さないので、Roomの順に並べ直していることも確かめる。
  *
  * 端末に音声ファイルが必要で、なければ失敗する(tools/push-test-audio.sh)。
+ * テスト用の音声にはアーティストのタグがないので、アーティストが2人要るテストは自分で曲を入れる。
  */
 @RunWith(AndroidJUnit4::class)
 class DuplicateEntryServiceTest {
@@ -69,6 +74,7 @@ class DuplicateEntryServiceTest {
     @After
     fun tearDown() {
         db.close()
+        deleteTracks()
     }
 
     /**
@@ -188,9 +194,8 @@ class DuplicateEntryServiceTest {
 
     @Test
     fun favouriteArtistsComeBackInTheOrderTheyWereAdded() = runBlocking {
-        val artistIds = ArtistRepository(context).findAll().map { it.artistId }
-        assumeTrue("needs at least two artists in MediaStore", artistIds.size >= 2)
-        val added = ArtistRepository(context).findByIds(artistIds.take(2)).map { it.artistId }.reversed()
+        val artistIds = twoArtists()
+        val added = ArtistRepository(context).findByIds(artistIds).map { it.artistId }.reversed()
         val repository = FavoriteArtistRepository(db.favoriteArtistDao())
         added.forEach { repository.add(it) }
 
@@ -220,6 +225,43 @@ class DuplicateEntryServiceTest {
         assertHasAudio(songs.size, 2)
 
         return SongRepository(context).findByIds(songs.take(2).map { it.songId }).map { it.songId }.reversed()
+    }
+
+    /**
+     * アーティストの異なる2曲を入れ、その2人を返す。
+     * 再生はしないので、ファイルの中身は空にしている。
+     */
+    private suspend fun twoArtists(): List<ArtistId> {
+        deleteTracks()
+        listOf("a", "b").forEach { insertTrack("$TITLE_PREFIX$it", "$ARTIST_PREFIX$it") }
+
+        val artistIds = ArtistRepository(context).findAll().filter { it.name.startsWith(ARTIST_PREFIX) }.map { it.artistId }
+
+        assertEquals("MediaStore did not list the two artists", 2, artistIds.size)
+
+        return artistIds
+    }
+
+    private fun insertTrack(title: String, artist: String) {
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "$title.mp3")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/")
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/mpeg")
+            put(MediaStore.Audio.Media.TITLE, title)
+            put(MediaStore.Audio.Media.ARTIST, artist)
+            put(MediaStore.Audio.Media.IS_MUSIC, 1)
+        }
+
+        context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+    }
+
+    /**
+     * 前回の実行がtearDownの前に止まっていても影響しないよう、挿入の前にも呼ぶ。
+     */
+    private fun deleteTracks() {
+        context.contentResolver.delete(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.Audio.Media.TITLE} LIKE ?", arrayOf("$TITLE_PREFIX%")
+        )
     }
 
     /**
