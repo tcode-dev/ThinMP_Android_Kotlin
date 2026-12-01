@@ -22,11 +22,6 @@ fun gridSpanCount(): Int {
 }
 
 @Composable
-fun miniPlayerHeight(): Float {
-    return WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().value + StyleConstant.ROW_HEIGHT
-}
-
-@Composable
 fun screenWidth(): Dp {
     return LocalConfiguration.current.screenWidthDp.dp
 }
