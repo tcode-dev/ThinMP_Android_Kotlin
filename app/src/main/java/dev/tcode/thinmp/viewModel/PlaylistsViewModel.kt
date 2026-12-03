@@ -21,6 +21,11 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 data class PlaylistsUiState(
+    /**
+     * 一覧を一度でも読み込んだか。
+     * ポップアップは一覧が空なら作成フォームを出すので、読み込む前の空と区別する。
+     */
+    val loaded: Boolean = false,
     val playlists: List<PlaylistModel> = emptyList(),
     /**
      * `registeredSongId`の曲が入っているプレイリスト。
@@ -72,7 +77,7 @@ class PlaylistsViewModel @Inject constructor(application: Application) : Android
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    playlists = playlists, registeredPlaylistIds = registeredPlaylistIds, registeredSongId = registeredSongId
+                    loaded = true, playlists = playlists, registeredPlaylistIds = registeredPlaylistIds, registeredSongId = registeredSongId
                 )
             }
         }

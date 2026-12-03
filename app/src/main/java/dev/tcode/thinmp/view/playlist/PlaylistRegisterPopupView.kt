@@ -45,6 +45,9 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
     // その曲が入っているプレイリストに印を付けるため、曲ごとに読み込む。
     LaunchedEffect(songId) { viewModel.load(songId) }
 
+    // 読み込む前は一覧が空なので、作成フォームが一瞬出てしまう。
+    if (!uiState.loaded) return
+
     Popup(
         alignment = Alignment.Center, onDismissRequest = { callback() }, properties = PopupProperties(focusable = true)
     ) {
@@ -120,9 +123,10 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
                     ) {
                         Text(stringResource(R.string.done))
                     }
+                    // プレイリストが1つもないときは一覧に戻れないので、ポップアップを閉じる。
                     OutlinedButton(
                         onClick = {
-                            isCreate = false
+                            if (uiState.playlists.isEmpty()) callback() else isCreate = false
                         },
                     ) {
                         Text(stringResource(R.string.cancel))
