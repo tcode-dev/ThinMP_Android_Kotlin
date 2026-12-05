@@ -68,6 +68,7 @@ class PlaylistDetailEditViewModel @Inject constructor(
     fun save() {
         if (saveJob != null) return
         if (!uiState.value.loaded) return
+        if (uiState.value.primaryText.isBlank()) return
 
         saveJob = viewModelScope.launch {
             updatePlaylist(id, uiState.value.primaryText, uiState.value.songs.map { it.songId })
