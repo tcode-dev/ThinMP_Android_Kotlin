@@ -164,6 +164,25 @@ class EditSaveBeforeLoadTest {
     }
 
     /**
+     * 名前を空にしたプレイリストは保存しない。
+     * 名前のないプレイリストは一覧で見分けられない。
+     */
+    @Test
+    fun savingABlankPlaylistNameReportsNothing() = runBlocking {
+        val repository = PlaylistRepository()
+        repository.create(SongId(songIdValue), "first")
+        val playlistId = repository.findAll().first().id
+
+        val viewModel = onMain { PlaylistDetailEditViewModel(application, SavedStateHandle(mapOf("id" to playlistId)), MediaStoreFailure()) }
+        awaitLoaded { viewModel.uiState.value.loaded }
+        onMain { viewModel.changeName(" ") }
+        onMain { viewModel.save() }
+
+        assertNull(withTimeoutOrNull(quietMs) { viewModel.saved.flow.first() })
+        assertEquals(listOf("first"), repository.findAll().map { it.name })
+    }
+
+    /**
      * 読み込み後の保存では、画面の一覧が保存される。
      */
     @Test
