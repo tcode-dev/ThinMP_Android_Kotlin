@@ -16,10 +16,12 @@ import dev.tcode.thinmp.view.util.EmptyTopAppBarView
 @Composable
 fun ColumnCollapsingTopAppBarView(title: String, content: LazyListScope.() -> Unit) {
     val lazyListState = rememberLazyListState()
-    val scrollOffset = remember { derivedStateOf { lazyListState.firstVisibleItemScrollOffset } }
+    // オフセットは先頭に見えている項目の中での値で、行の境目で0に戻る。
+    // 2行目以降が先頭にあるときは、オフセットに関係なく背景を出す。
+    val visible = remember { derivedStateOf { lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 1 } }
 
     Box(Modifier.zIndex(1F)) {
-        PlainTopAppBarView(title, visible = scrollOffset.value > 1)
+        PlainTopAppBarView(title, visible = visible.value)
     }
     LazyColumn(state = lazyListState) {
         item {

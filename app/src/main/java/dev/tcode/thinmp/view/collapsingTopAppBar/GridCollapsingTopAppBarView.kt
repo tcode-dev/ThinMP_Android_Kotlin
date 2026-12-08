@@ -18,10 +18,12 @@ import dev.tcode.thinmp.view.util.EmptyTopAppBarView
 @Composable
 fun GridCollapsingTopAppBarView(title: String, columns: GridCells, spanCount: Int, content: LazyGridScope.() -> Unit) {
     val lazyGridState = rememberLazyGridState()
-    val scrollOffset = remember { derivedStateOf { lazyGridState.firstVisibleItemScrollOffset } }
+    // オフセットは先頭に見えている項目の中での値で、行の境目で0に戻る。
+    // 2行目以降が先頭にあるときは、オフセットに関係なく背景を出す。
+    val visible = remember { derivedStateOf { lazyGridState.firstVisibleItemIndex > 0 || lazyGridState.firstVisibleItemScrollOffset > 1 } }
 
     Box(Modifier.zIndex(1F)) {
-        PlainTopAppBarView(title, visible = scrollOffset.value > 1)
+        PlainTopAppBarView(title, visible = visible.value)
     }
     LazyVerticalGrid(columns = columns, state = lazyGridState) {
         item(span = { GridItemSpan(spanCount) }) {
