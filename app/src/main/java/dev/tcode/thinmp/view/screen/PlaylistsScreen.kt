@@ -2,8 +2,6 @@ package dev.tcode.thinmp.view.screen
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.view.collapsingTopAppBar.MenuCollapsingTopAppBarView
+import dev.tcode.thinmp.view.dropdownMenu.EditDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.PlaylistRemoveDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.ShortcutDropdownMenuItemView
 import dev.tcode.thinmp.view.layout.MiniPlayerLayoutView
@@ -30,8 +29,8 @@ fun PlaylistsScreen(viewModel: PlaylistsViewModel = hiltViewModel()) {
     CustomLifecycleEventObserver(viewModel)
 
     MiniPlayerLayoutView {
-        MenuCollapsingTopAppBarView(title = stringResource(R.string.playlists), dropdownMenus = {
-            DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { navigator.playlistsEdit() })
+        MenuCollapsingTopAppBarView(title = stringResource(R.string.playlists), dropdownMenus = { callback ->
+            EditDropdownMenuItemView(callback, navigate = { navigator.playlistsEdit() })
         }) {
             items(uiState.playlists, key = { it.id.id }) { playlist ->
                 DropdownMenuView(dropdownContent = { callback ->
