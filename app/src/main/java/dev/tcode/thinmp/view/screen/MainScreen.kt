@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.cell.AlbumCellView
 import dev.tcode.thinmp.view.cell.GridCellView
 import dev.tcode.thinmp.view.cell.ShortcutCellView
+import dev.tcode.thinmp.view.dropdownMenu.EditDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.ShortcutDropdownMenuItemView
 import dev.tcode.thinmp.view.layout.MiniPlayerLayoutView
 import dev.tcode.thinmp.view.nav.LocalNavigator
@@ -105,9 +105,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                                 offset = DpOffset((-1).dp, 0.dp),
                                 modifier = Modifier.background(MaterialTheme.colorScheme.onBackground),
                                 onDismissRequest = { expanded.value = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.edit), color = MaterialTheme.colorScheme.primary) }, onClick = {
-                                    navigator.mainEdit()
-                                })
+                                EditDropdownMenuItemView(callback = { expanded.value = false }, navigate = { navigator.mainEdit() })
                             }
                         }
                     }

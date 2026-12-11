@@ -2,8 +2,6 @@ package dev.tcode.thinmp.view.screen
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.view.collapsingTopAppBar.MenuCollapsingTopAppBarView
+import dev.tcode.thinmp.view.dropdownMenu.EditDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.FavoriteSongDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.PlaylistDropdownMenuItemView
 import dev.tcode.thinmp.view.layout.CommonLayoutView
@@ -31,8 +30,8 @@ fun FavoriteSongsScreen(viewModel: FavoriteSongsViewModel = hiltViewModel()) {
     CustomLifecycleEventObserver(viewModel)
 
     CommonLayoutView(isVisiblePlayer) { showPlaylistRegisterPopup ->
-        MenuCollapsingTopAppBarView(title = stringResource(R.string.favorite_songs), dropdownMenus = {
-            DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { navigator.favoriteSongsEdit() })
+        MenuCollapsingTopAppBarView(title = stringResource(R.string.favorite_songs), dropdownMenus = { callback ->
+            EditDropdownMenuItemView(callback, navigate = { navigator.favoriteSongsEdit() })
         }) {
             items(uiState.songs, key = { it.id }) { song ->
                 DropdownMenuView(dropdownContent = { callback ->
