@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +33,7 @@ import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.model.media.valueObject.SongId
 import dev.tcode.thinmp.view.row.PlaylistRegisterRowView
 import dev.tcode.thinmp.view.util.CustomLifecycleEventObserver
+import dev.tcode.thinmp.view.util.screenWidth
 import dev.tcode.thinmp.viewModel.PlaylistsViewModel
 
 @Composable
@@ -51,10 +53,12 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
     Popup(
         alignment = Alignment.Center, onDismissRequest = { callback() }, properties = PopupProperties(focusable = true)
     ) {
+        // Popupは表示領域の幅を上限に中身を測るが、その上限が画面の幅にならず、fillMaxWidthでは画面の外まで広がる。
+        // 画面の幅を直接指定する。
         Column(
             modifier = Modifier
+                .width(screenWidth())
                 .padding(start = StyleConstant.PADDING_LARGE.dp, end = StyleConstant.PADDING_LARGE.dp)
-                .fillMaxWidth()
                 .background(color = MaterialTheme.colorScheme.onBackground)
                 .padding(top = StyleConstant.PADDING_LARGE.dp, bottom = StyleConstant.PADDING_LARGE.dp)
         ) {
