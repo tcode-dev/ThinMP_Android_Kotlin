@@ -30,9 +30,8 @@
 * Android Studio Rabbit 1 | 2026.2.1
 * Kotlin
 * Gradle
-* minSdkVersion 33
+* minSdkVersion 36
 * targetSdkVersion 36
-* Google Pixel 4a (Android Version 13)
 * Google Pixel 7 Pro (Android Version 16)
 * Google Pixel Tablet (Android Version 16)
 
