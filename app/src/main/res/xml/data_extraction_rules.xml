@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+データベースの曲やアーティストのidはMediaStoreの_IDで、端末ごとに異なる。
+別の端末に復元すると無関係な曲を指すので、バックアップと端末間の転送から除く。
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="." />
+    </device-transfer>
+</data-extraction-rules>
