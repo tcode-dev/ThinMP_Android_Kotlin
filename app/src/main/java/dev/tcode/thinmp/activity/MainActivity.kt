@@ -1,15 +1,13 @@
 package dev.tcode.thinmp.activity
 
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
 import dev.tcode.thinmp.player.PlaybackController
 import dev.tcode.thinmp.ui.theme.ThinMPTheme
@@ -26,13 +24,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // システムバーの下まで描画する
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-
-        window.statusBarColor = ContextCompat.getColor(this, android.R.color.transparent)
-
-        window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        // edge-to-edgeはAndroid 16で強制されるが、システムバーのアイコンの色はライトとダークに合わせて自分で決める必要がある。
+        enableEdgeToEdge()
 
         setContent {
             ThinMPTheme {
