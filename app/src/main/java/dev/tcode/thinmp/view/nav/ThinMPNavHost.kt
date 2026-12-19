@@ -2,6 +2,7 @@ package dev.tcode.thinmp.view.nav
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,8 +32,9 @@ import dev.tcode.thinmp.view.screen.SongsScreen
 @Composable
 fun ThinMPNavHost() {
     val navController = rememberNavController()
+    val navigator = remember(navController) { Navigator(navController) }
 
-    CompositionLocalProvider(LocalNavigator provides Navigator(navController)) {
+    CompositionLocalProvider(LocalNavigator provides navigator) {
         NavHost(navController = navController, startDestination = NavConstant.MAIN) {
             composable(NavConstant.MAIN) { MainScreen() }
             composable(NavConstant.MAIN_EDIT) { MainEditScreen() }
