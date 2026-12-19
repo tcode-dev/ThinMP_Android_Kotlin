@@ -18,7 +18,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -34,14 +34,17 @@ import dev.tcode.thinmp.view.util.minSize
 @Composable
 fun DetailCollapsingTopAppBarView(title: String, columns: GridCells, spanCount: Int, dropdownMenus: @Composable ColumnScope.(callback: () -> Unit) -> Unit, content: LazyGridScope.() -> Unit) {
     val lazyGridState = rememberLazyGridState()
-    val index = remember { derivedStateOf { lazyGridState.firstVisibleItemIndex } }
-    val scrollOffset = remember { derivedStateOf { lazyGridState.firstVisibleItemScrollOffset } }
+    val threshold = visibleThreshold()
+    // スクロールのフレームごとに再構成しないよう、Booleanが変わったときだけ読み手に伝える
+    val visible = remember(threshold) {
+        derivedStateOf { lazyGridState.firstVisibleItemIndex > 0 || lazyGridState.firstVisibleItemScrollOffset > threshold }
+    }
 
     Box(Modifier.zIndex(1F)) {
         val expanded = remember { mutableStateOf(false) }
         val callback = { expanded.value = !expanded.value }
 
-        DetailTopAppBarView(title, visible = visibleTopAppBar(index.value, scrollOffset.value), callback)
+        DetailTopAppBarView(title, visible = visible.value, callback)
         DropdownMenu(expanded = expanded.value, offset = DpOffset((-1).dp, 0.dp), modifier = Modifier.background(MaterialTheme.colorScheme.onBackground), onDismissRequest = callback) {
             dropdownMenus(callback)
         }
@@ -83,12 +86,12 @@ private fun secondaryTitlePosition(): Dp {
     return primaryTitlePosition() + StyleConstant.ROW_HEIGHT.dp - StyleConstant.PADDING_SMALL.dp
 }
 
+/**
+ * タイトルがトップバーの下に隠れる、先頭の行のスクロール量(px)。
+ */
 @Composable
-private fun visibleTopAppBar(index: Int, scrollOffset: Int): Boolean {
-    if (index > 0) return true
-
+private fun visibleThreshold(): Float {
     val target = primaryTitlePosition() - WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
-    val offset = (scrollOffset / LocalContext.current.resources.displayMetrics.density)
 
-    return offset.dp > target
+    return with(LocalDensity.current) { target.toPx() }
 }
