@@ -3,7 +3,6 @@ package dev.tcode.thinmp.view.util
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -27,11 +26,6 @@ fun screenWidth(): Dp {
 }
 
 @Composable
-fun screenHeight(): Dp {
-    return LocalConfiguration.current.screenHeightDp.dp + WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-}
-
-@Composable
 fun systemBars(): Dp {
     return WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 }
@@ -48,12 +42,12 @@ fun isHeightExpanded(): Boolean {
 
 @Composable
 fun minSize(): Dp {
-    return min(screenWidth(), screenHeight())
+    return min(screenWidth(), LocalConfiguration.current.screenHeightDp.dp)
 }
 
 @Composable
 fun maxSize(): Dp {
-    return max(screenWidth(), screenHeight())
+    return max(screenWidth(), LocalConfiguration.current.screenHeightDp.dp)
 }
 
 @Composable
