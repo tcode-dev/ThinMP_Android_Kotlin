@@ -25,14 +25,6 @@ fun screenWidth(): Dp {
     return LocalConfiguration.current.screenWidthDp.dp
 }
 
-/**
- * targetSdk 35以上では`screenHeightDp`がシステムバーを含むので、インセットは足さない。
- */
-@Composable
-fun screenHeight(): Dp {
-    return LocalConfiguration.current.screenHeightDp.dp
-}
-
 @Composable
 fun systemBars(): Dp {
     return WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
@@ -50,12 +42,12 @@ fun isHeightExpanded(): Boolean {
 
 @Composable
 fun minSize(): Dp {
-    return min(screenWidth(), screenHeight())
+    return min(screenWidth(), LocalConfiguration.current.screenHeightDp.dp)
 }
 
 @Composable
 fun maxSize(): Dp {
-    return max(screenWidth(), screenHeight())
+    return max(screenWidth(), LocalConfiguration.current.screenHeightDp.dp)
 }
 
 @Composable
