@@ -3,7 +3,6 @@ package dev.tcode.thinmp.view.util
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -26,9 +25,12 @@ fun screenWidth(): Dp {
     return LocalConfiguration.current.screenWidthDp.dp
 }
 
+/**
+ * targetSdk 35以上では`screenHeightDp`がシステムバーを含むので、インセットは足さない。
+ */
 @Composable
 fun screenHeight(): Dp {
-    return LocalConfiguration.current.screenHeightDp.dp + WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return LocalConfiguration.current.screenHeightDp.dp
 }
 
 @Composable
