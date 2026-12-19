@@ -114,4 +114,17 @@ class FavoriteArtistRepositoryTest {
 
         assertEquals(listOf(ArtistId("1")), repository.findAll())
     }
+
+    /**
+     * replaceAllで並べ替えた後に追加したものは、末尾に付く。
+     */
+    @Test
+    fun addAndToggleAppendAfterTheEditedOrder() = runTest {
+        repository.replaceAll(listOf(ArtistId("3"), ArtistId("2"), ArtistId("1")))
+
+        repository.add(ArtistId("4"))
+        repository.toggle(ArtistId("5"))
+
+        assertEquals(listOf("3", "2", "1", "4", "5").map { ArtistId(it) }, repository.findAll())
+    }
 }

@@ -9,11 +9,7 @@ import dev.tcode.thinmp.model.room.FavoriteSongEntity
 
 @Dao
 interface FavoriteSongDao {
-    /**
-     * お気に入りの順は挿入順なので、rowidで並べる。
-     * replaceAllは編集画面で並べた順に挿入し直すので、この順が編集画面の並びになる。
-     */
-    @Query("SELECT * FROM favorite_songs ORDER BY rowid")
+    @Query("SELECT * FROM favorite_songs ORDER BY position")
     suspend fun findAll(): List<FavoriteSongEntity>
 
     @Query("SELECT * FROM favorite_songs WHERE song_id = :songId")
@@ -21,6 +17,9 @@ interface FavoriteSongDao {
 
     @Query("SELECT COUNT(*) > 0 FROM favorite_songs WHERE song_id = :songId")
     suspend fun exists(songId: String): Boolean
+
+    @Query("SELECT COALESCE(MAX(position), 0) FROM favorite_songs")
+    suspend fun getMaxPosition(): Int
 
     @Insert
     suspend fun insert(entity: FavoriteSongEntity)
@@ -46,10 +45,22 @@ interface FavoriteSongDao {
         songIds.chunked(SqliteConstant.MAX_VARIABLES).forEach { deleteBySongIdsChunk(it) }
     }
 
+    /**
+     * positionの最大値の取得と挿入を1つのトランザクションで行う。
+     * 別々にすると、同時に追加したときに同じpositionが付いてしまう。
+     */
+    @Transaction
+    suspend fun insertAtEnd(songId: String) {
+        insert(FavoriteSongEntity(songId = songId, position = getMaxPosition() + 1))
+    }
+
+    /**
+     * entitiesの順にpositionを振り直して入れ替える。
+     */
     @Transaction
     suspend fun replaceAll(entities: List<FavoriteSongEntity>) {
         deleteAll()
-        insertAll(entities)
+        insertAll(entities.mapIndexed { index, entity -> entity.copy(position = index + 1) })
     }
 
     /**
@@ -62,7 +73,7 @@ interface FavoriteSongDao {
         if (exists(songId)) {
             deleteBySongId(songId)
         } else {
-            insert(FavoriteSongEntity(songId = songId))
+            insertAtEnd(songId)
         }
     }
 }

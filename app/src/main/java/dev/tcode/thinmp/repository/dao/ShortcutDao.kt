@@ -11,7 +11,7 @@ import dev.tcode.thinmp.model.room.ShortcutEntity
 
 @Dao
 interface ShortcutDao {
-    @Query("SELECT * FROM shortcuts ORDER BY `order` DESC")
+    @Query("SELECT * FROM shortcuts ORDER BY position DESC")
     suspend fun findAll(): List<ShortcutEntity>
 
     @Query("SELECT * FROM shortcuts WHERE item_id = :itemId AND type = :type")
@@ -20,8 +20,8 @@ interface ShortcutDao {
     @Query("SELECT COUNT(*) > 0 FROM shortcuts WHERE item_id = :itemId AND type = :type")
     suspend fun exists(itemId: String, type: ItemType): Boolean
 
-    @Query("SELECT COALESCE(MAX(`order`), 0) FROM shortcuts")
-    suspend fun getMaxOrder(): Int
+    @Query("SELECT COALESCE(MAX(position), 0) FROM shortcuts")
+    suspend fun getMaxPosition(): Int
 
     @Insert
     suspend fun insert(entity: ShortcutEntity)
@@ -44,12 +44,12 @@ interface ShortcutDao {
     }
 
     /**
-     * orderの最大値の取得と挿入を1つのトランザクションで行う。
-     * 別々にすると、同時に追加したときに同じorderが付いてしまう。
+     * positionの最大値の取得と挿入を1つのトランザクションで行う。
+     * 別々にすると、同時に追加したときに同じpositionが付いてしまう。
      */
     @Transaction
     suspend fun insertAtEnd(itemId: String, type: ItemType) {
-        insert(ShortcutEntity(itemId = itemId, type = type, order = getMaxOrder() + 1))
+        insert(ShortcutEntity(itemId = itemId, type = type, position = getMaxPosition() + 1))
     }
 
     /**
@@ -61,7 +61,7 @@ interface ShortcutDao {
         if (exists(itemId, type)) {
             deleteByItemIdAndType(itemId, type)
         } else {
-            insert(ShortcutEntity(itemId = itemId, type = type, order = getMaxOrder() + 1))
+            insertAtEnd(itemId, type)
         }
     }
 }

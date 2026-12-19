@@ -37,7 +37,7 @@ class PlaylistRepositoryTest {
         val playlists = repository.findAll()
 
         assertEquals(listOf("first", "second"), playlists.map { it.name })
-        assertEquals(listOf(1, 2), playlists.map { it.order })
+        assertEquals(listOf(1, 2), playlists.map { it.position })
     }
 
     @Test
@@ -116,6 +116,38 @@ class PlaylistRepositoryTest {
         assertEquals(listOf("5", "10", "1"), repository.findSongsByPlaylistId(id).map { it.songId })
     }
 
+    /**
+     * 外部キーがあるので、存在しないプレイリストに曲の行は作れない。
+     * IGNOREは外部キーの違反には効かない。
+     */
+    @Test
+    fun aSongCannotBeAddedToAMissingPlaylist() = runTest {
+        try {
+            repository.add(PlaylistId("gone"), SongId("1"))
+            throw AssertionError("expected the foreign key to reject the song")
+        } catch (expected: android.database.sqlite.SQLiteConstraintException) {
+        }
+
+        assertTrue(repository.findSongsByPlaylistId(PlaylistId("gone")).isEmpty())
+    }
+
+    /**
+     * updatePlaylistで並べ替えた後に追加した曲は、末尾に付く。
+     */
+    @Test
+    fun addAppendsAfterTheEditedOrder() = runTest {
+        repository.create(SongId("1"), "first")
+        val id = PlaylistId(repository.findAll().first().id)
+
+        repository.updatePlaylist(id, "first", listOf(SongId("3"), SongId("2"), SongId("1")))
+        repository.add(id, SongId("4"))
+
+        assertEquals(listOf("3", "2", "1", "4"), repository.findSongsByPlaylistId(id).map { it.songId })
+    }
+
+    /**
+     * 曲の行は外部キーのCASCADEで消える。
+     */
     @Test
     fun deleteRemovesThePlaylistAndItsSongs() = runTest {
         repository.create(SongId("1"), "first")
@@ -140,7 +172,7 @@ class PlaylistRepositoryTest {
         val playlists = repository.findAll()
 
         assertEquals(listOf("third", "first"), playlists.map { it.name })
-        assertEquals(listOf(1, 2), playlists.map { it.order })
+        assertEquals(listOf(1, 2), playlists.map { it.position })
         assertTrue(repository.findSongsByPlaylistId(ids[1]).isEmpty())
     }
 
@@ -159,6 +191,6 @@ class PlaylistRepositoryTest {
         val playlists = repository.findAll()
 
         assertEquals(listOf("second", "first"), playlists.map { it.name })
-        assertEquals(listOf(1, 2), playlists.map { it.order })
+        assertEquals(listOf(1, 2), playlists.map { it.position })
     }
 }

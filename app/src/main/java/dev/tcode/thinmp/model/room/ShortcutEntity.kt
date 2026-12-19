@@ -24,5 +24,5 @@ data class ShortcutEntity(
      * Roomはenumを名前の文字列で保存するので、ItemTypeの並び順を変えても既存の行の種類は変わらない。
      */
     val type: ItemType,
-    val order: Int = 0
+    val position: Int = 0
 )

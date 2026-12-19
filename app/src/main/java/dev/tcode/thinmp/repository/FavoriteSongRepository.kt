@@ -17,7 +17,7 @@ class FavoriteSongRepository(
     }
 
     suspend fun add(_songId: SongId) {
-        dao.insert(FavoriteSongEntity(songId = _songId.id))
+        dao.insertAtEnd(_songId.id)
     }
 
     suspend fun toggle(songId: SongId) {
