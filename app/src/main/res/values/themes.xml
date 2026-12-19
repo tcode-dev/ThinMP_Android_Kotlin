@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.ThinMP" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- 起動時のスプラッシュと最初のフレームはwindowBackgroundで描かれるので、ComposeのcolorScheme.backgroundと揃える。 -->
+    <style name="Theme.ThinMP" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
 </resources>

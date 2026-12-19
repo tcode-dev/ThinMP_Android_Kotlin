@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Materialのダークの既定の背景は灰色なので、ComposeのcolorScheme.backgroundに合わせて黒にする。 -->
+    <style name="Theme.ThinMP" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
