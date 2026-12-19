@@ -31,6 +31,8 @@
     <string name="permission_audio_denied">音楽ファイルへのアクセスを許可すると曲の再生ができます。</string>
     <string name="permission_denied_advice">何度も拒否するとダイアログが表示されなくなりますが、設定から権限を変更できます。</string>
     <string name="permission_request">アクセスを許可する</string>
+    <string name="permission_settings_advice">アプリの設定で、音楽とオーディオへのアクセスを許可してください。</string>
+    <string name="permission_open_settings">設定を開く</string>
 
     <string name="media_store_query_failed">端末から音楽ファイルを読み込めませんでした。</string>
     <string name="reload">再読み込み</string>
