@@ -120,9 +120,9 @@ class SqliteVariableLimitTest {
     @Test
     fun shortcutsCanBeDeletedByMoreIdsThanSqliteBinds() = runTest {
         val dao = db.shortcutDao()
-        dao.insert(ShortcutEntity(itemId = "1", type = ItemType.ARTIST, order = 1))
-        dao.insert(ShortcutEntity(itemId = "2", type = ItemType.ARTIST, order = 2))
-        dao.insert(ShortcutEntity(itemId = "3", type = ItemType.ARTIST, order = 3))
+        dao.insert(ShortcutEntity(itemId = "1", type = ItemType.ARTIST, position = 1))
+        dao.insert(ShortcutEntity(itemId = "2", type = ItemType.ARTIST, position = 2))
+        dao.insert(ShortcutEntity(itemId = "3", type = ItemType.ARTIST, position = 3))
         val ids = dao.findAll().map { it.id }
 
         dao.deleteByIds(spread(ids))

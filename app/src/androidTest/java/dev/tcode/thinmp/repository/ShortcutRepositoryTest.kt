@@ -71,7 +71,7 @@ class ShortcutRepositoryTest {
         repository.add(AlbumId("2"))
         repository.add(ArtistId("3"))
 
-        assertEquals(listOf(3, 2, 1), repository.findAll().map { it.order })
+        assertEquals(listOf(3, 2, 1), repository.findAll().map { it.position })
     }
 
     @Test
@@ -99,7 +99,7 @@ class ShortcutRepositoryTest {
         repository.add(ArtistId("1"))
         repository.add(ArtistId("2"))
         repository.add(ArtistId("3"))
-        // findAllは`order`の降順なので3、2、1の順。
+        // findAllはpositionの降順なので3、2、1の順。
         val ids = repository.findAll().map { ShortcutId(it.id) }
 
         repository.reorder(listOf(ids[0], ids[2]))
@@ -108,7 +108,7 @@ class ShortcutRepositoryTest {
 
         assertEquals(2, shortcuts.size)
         assertEquals(listOf(ids[0].id, ids[2].id), shortcuts.map { it.id })
-        assertEquals(listOf(2, 1), shortcuts.map { it.order })
+        assertEquals(listOf(2, 1), shortcuts.map { it.position })
     }
 
     /**
@@ -141,7 +141,7 @@ class ShortcutRepositoryTest {
 
         assertEquals(2, shortcuts.size)
         assertEquals(listOf(ids[0].id, ids[1].id), shortcuts.map { it.id })
-        assertEquals(listOf(2, 1), shortcuts.map { it.order })
+        assertEquals(listOf(2, 1), shortcuts.map { it.position })
     }
 
     @Test
@@ -160,7 +160,7 @@ class ShortcutRepositoryTest {
 
         repository.toggle(AlbumId("2"))
 
-        assertEquals(listOf(2, 1), repository.findAll().map { it.order })
+        assertEquals(listOf(2, 1), repository.findAll().map { it.position })
     }
 
     /**

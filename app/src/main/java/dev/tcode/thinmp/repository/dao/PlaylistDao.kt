@@ -10,7 +10,7 @@ import dev.tcode.thinmp.model.room.PlaylistEntity
 
 @Dao
 interface PlaylistDao {
-    @Query("SELECT * FROM playlists ORDER BY `order` ASC")
+    @Query("SELECT * FROM playlists ORDER BY position ASC")
     suspend fun findAll(): List<PlaylistEntity>
 
     @Query("SELECT * FROM playlists WHERE id = :id")
@@ -28,8 +28,8 @@ interface PlaylistDao {
         return ids.chunked(SqliteConstant.MAX_VARIABLES).flatMap { findByIdsChunk(it) }
     }
 
-    @Query("SELECT COALESCE(MAX(`order`), 0) FROM playlists")
-    suspend fun getMaxOrder(): Int
+    @Query("SELECT COALESCE(MAX(position), 0) FROM playlists")
+    suspend fun getMaxPosition(): Int
 
     @Insert
     suspend fun insert(entity: PlaylistEntity)
@@ -37,6 +37,9 @@ interface PlaylistDao {
     @Update
     suspend fun update(entity: PlaylistEntity)
 
+    /**
+     * 曲の行は外部キーのCASCADEで消える。
+     */
     @Query("DELETE FROM playlists WHERE id = :id")
     suspend fun deleteById(id: String)
 

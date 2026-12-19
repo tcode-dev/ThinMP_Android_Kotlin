@@ -57,7 +57,7 @@ class ShortcutRepository(
 
     /**
      * shortcutIdsは表示している順で受け取る。
-     * findAllは`order`の降順で返すので、先頭に最も大きい`order`を付ける。
+     * findAllはpositionの降順で返すので、先頭に最も大きいpositionを付ける。
      */
     suspend fun reorder(shortcutIds: List<ShortcutId>) = db.withTransaction {
         val shortcuts = findAll()
@@ -71,7 +71,7 @@ class ShortcutRepository(
         }
 
         for ((index, shortcut) in sortedShortcuts.withIndex()) {
-            dao.update(shortcut.copy(order = sortedShortcuts.size - index))
+            dao.update(shortcut.copy(position = sortedShortcuts.size - index))
         }
     }
 

@@ -120,6 +120,19 @@ class FavoriteSongRepositoryTest {
         assertEquals(listOf(SongId("1")), repository.findAll())
     }
 
+    /**
+     * replaceAllで並べ替えた後に追加したものは、末尾に付く。
+     */
+    @Test
+    fun addAndToggleAppendAfterTheEditedOrder() = runTest {
+        repository.replaceAll(listOf(SongId("3"), SongId("2"), SongId("1")))
+
+        repository.add(SongId("4"))
+        repository.toggle(SongId("5"))
+
+        assertEquals(listOf("3", "2", "1", "4", "5").map { SongId(it) }, repository.findAll())
+    }
+
     @Test
     fun deleteByIdsRemovesOnlyTheGivenIds() = runTest {
         repository.replaceAll(listOf(SongId("1"), SongId("2"), SongId("3")))

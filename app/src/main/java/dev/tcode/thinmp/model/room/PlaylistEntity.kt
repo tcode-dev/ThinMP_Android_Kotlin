@@ -9,5 +9,5 @@ data class PlaylistEntity(
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
     val name: String = "",
-    val order: Int = 0
+    val position: Int = 0
 )

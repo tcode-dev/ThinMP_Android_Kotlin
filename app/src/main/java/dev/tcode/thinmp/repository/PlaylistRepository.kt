@@ -15,11 +15,10 @@ class PlaylistRepository(
 
     suspend fun create(songId: SongId, name: String) {
         db.withTransaction {
-            val playlist = PlaylistEntity(name = name, order = increment())
-            val song = PlaylistSongEntity(playlistId = playlist.id, songId = songId.id)
+            val playlist = PlaylistEntity(name = name, position = playlistDao.getMaxPosition() + 1)
 
             playlistDao.insert(playlist)
-            playlistSongDao.insert(song)
+            playlistSongDao.insertAtEnd(playlist.id, songId.id)
         }
     }
 
@@ -27,9 +26,7 @@ class PlaylistRepository(
      * 曲がすでにプレイリストに入っていて何も書き込まなかった場合はfalse。
      */
     suspend fun add(playlistId: PlaylistId, songId: SongId): Boolean {
-        val song = PlaylistSongEntity(playlistId = playlistId.id, songId = songId.id)
-
-        return playlistSongDao.insert(song) != IGNORED
+        return playlistSongDao.insertAtEnd(playlistId.id, songId.id) != IGNORED
     }
 
     suspend fun delete(playlistId: PlaylistId, songIds: List<SongId>) {
@@ -40,11 +37,7 @@ class PlaylistRepository(
         val playlist = playlistDao.findById(playlistId.id) ?: return@withTransaction
 
         playlistDao.update(playlist.copy(name = name))
-        playlistSongDao.deleteByPlaylistId(playlistId.id)
-        val songs = songIds.map { songId ->
-            PlaylistSongEntity(playlistId = playlistId.id, songId = songId.id)
-        }
-        playlistSongDao.insertAll(songs)
+        playlistSongDao.replaceByPlaylistId(playlistId.id, songIds.map { it.id })
     }
 
     suspend fun reorder(playlistIds: List<PlaylistId>) = db.withTransaction {
@@ -54,13 +47,12 @@ class PlaylistRepository(
         // 呼び出し側の古いリストに、すでに削除されたidが含まれていても落ちないよう、firstOrNullで読み飛ばす。
         val sortedPlaylists = playlistIds.mapNotNull { playlistId -> group[true]?.firstOrNull { it.id == playlistId.id } }
 
-        deletePlaylists.forEach { playlist ->
-            playlistSongDao.deleteByPlaylistId(playlist.id)
-            playlistDao.deleteById(playlist.id)
+        if (deletePlaylists.isNotEmpty()) {
+            playlistDao.deleteByIds(deletePlaylists.map { it.id })
         }
 
         for ((index, playlist) in sortedPlaylists.withIndex()) {
-            playlistDao.update(playlist.copy(order = index + 1))
+            playlistDao.update(playlist.copy(position = index + 1))
         }
     }
 
@@ -84,13 +76,8 @@ class PlaylistRepository(
         return playlistSongDao.findByPlaylistId(playlistId.id)
     }
 
-    suspend fun delete(playlistId: PlaylistId) = db.withTransaction {
-        playlistSongDao.deleteByPlaylistId(playlistId.id)
+    suspend fun delete(playlistId: PlaylistId) {
         playlistDao.deleteById(playlistId.id)
-    }
-
-    private suspend fun increment(): Int {
-        return playlistDao.getMaxOrder() + 1
     }
 
     companion object {
