@@ -59,6 +59,9 @@ class MusicServicePlayerGuardTest {
         context = ApplicationProvider.getApplicationContext()
         grantPermission("android.permission.READ_MEDIA_AUDIO")
 
+        // 前のテストのサービスがキューを持ったまま残っていると、まだ何も受け取っていない状態を確かめられない。
+        MusicServiceWatcher.stopAndAwait(context, timeoutMs)
+
         // 再生でサービスがフォアグラウンドになるため、アプリを前面に出しておく。
         // バックグラウンドからのフォアグラウンド化はプラットフォームに拒否される。
         scenario = ActivityScenario.launch(MainActivity::class.java)

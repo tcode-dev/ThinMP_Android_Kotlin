@@ -30,8 +30,12 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val TITLE_PREFIX = "thinmp_test_compilation_"
-private const val ALBUM = "thinmp_test_compilation"
+/**
+ * tools/push-compilation-audio.shと同じ状態を作るが、名前は分ける。
+ * スクリプトが入れた行はシェルが持ち主なので、残っているとこのテストでは消せず、同じファイル名の挿入が失敗する。
+ */
+private const val TITLE_PREFIX = "thinmp_test_shortcut_"
+private const val ALBUM = "thinmp_test_shortcut_album"
 private const val PLAYLIST = "thinmp_test_playlist"
 
 /**
@@ -65,8 +69,8 @@ class ShortcutServiceTest {
         playlists = PlaylistRepository(db)
 
         deleteTracks()
-        insertTrack("${TITLE_PREFIX}a", "thinmp_test_artist_a")
-        insertTrack("${TITLE_PREFIX}b", "thinmp_test_artist_b")
+        insertTrack("${TITLE_PREFIX}a", "thinmp_test_shortcut_artist_a")
+        insertTrack("${TITLE_PREFIX}b", "thinmp_test_shortcut_artist_b")
 
         val artistIds = SongRepository(context).findAll().filter { it.name.startsWith(TITLE_PREFIX) }.map { it.artistId.id }.distinct()
         assumeTrue("MediaStore did not keep the two tracks apart", artistIds.size == 2)

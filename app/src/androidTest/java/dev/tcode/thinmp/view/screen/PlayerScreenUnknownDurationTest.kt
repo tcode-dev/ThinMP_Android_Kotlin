@@ -20,6 +20,7 @@ import dev.tcode.thinmp.activity.HiltTestActivity
 import dev.tcode.thinmp.assertHasAudio
 import dev.tcode.thinmp.model.media.SongModel
 import dev.tcode.thinmp.player.MusicService
+import dev.tcode.thinmp.player.MusicServiceWatcher
 import dev.tcode.thinmp.player.PlaybackController
 import dev.tcode.thinmp.repository.SongRepository
 import dev.tcode.thinmp.view.nav.INavigator
@@ -44,7 +45,8 @@ import dev.tcode.thinmp.model.media.valueObject.PlaylistId
  * 画面はプレーヤーがファイルから知った長さを使うので、どれも起きないことを確かめる。
  *
  * 再生するので曲は実在するものを使い、長さだけをタグのないファイルと同じ0に差し替える。
- * 端末に音声ファイルが必要で、なければ失敗する(tools/push-test-audio.sh)。
+ * 長さの表示を確かめるので、端末にある任意の曲ではなくテスト用の曲を使う。
+ * 端末にテスト用の音声が必要で、なければ失敗する(tools/push-test-audio.sh)。
  * テスト用の曲は2秒なので、長さの表示は00:02になる。
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,14 +55,10 @@ class PlayerScreenUnknownDurationTest {
     private val pollMs = 50L
 
     /**
-     * シークバーの更新間隔(1秒)より長くして、定期更新を少なくとも1回含める。
-     */
-    private val tickMs = 1_500L
-
-    /**
      * コントローラーの位置はサービスの位置からの推定なので、多少ずれる。
      */
     private val seekToleranceMs = 200L
+    private val testSongName = "thinmp_test_a"
     private val durationText = "00:02"
 
     @get:Rule
@@ -74,12 +72,14 @@ class PlayerScreenUnknownDurationTest {
         context = ApplicationProvider.getApplicationContext()
         grantPermission("android.permission.READ_MEDIA_AUDIO")
 
-        val songs = runBlocking { SongRepository(context).findAll() }
+        val songs = runBlocking { SongRepository(context).findAll() }.filter { it.name == testSongName }
         assertHasAudio(songs.size)
         untaggedSong = withoutDuration(songs.first())
 
+        // 前のテストのサービスが残っていると、その状態から始まってしまう。
+        MusicServiceWatcher.stopAndAwait(context, timeoutMs)
+
         // 画面が読むPlaybackControllerは、アプリではMainActivityが接続するが、ここにはない。
-        // 接続を待って、前のテストの状態ではなくこのサービスの状態から始める。
         // この接続が、下のstartの間でサービスを生かしておく役目も持つ。
         awaitControllerConnected()
     }
@@ -109,6 +109,8 @@ class PlayerScreenUnknownDurationTest {
      * 再生中なので定期的なシークバーの更新が走る。
      * 割合を計算するもう1つの場所。
      * MediaStoreの長さで割るとつまみは動かないので、進んでいることを確かめる。
+     * 曲は2秒しかなく、遅い端末では画面を出すまでに終わりまで再生してしまうので、画面を出してから先頭に戻す。
+     * 待つ時間は決め打ちせず、つまみが動くまで待つ。
      */
     @Test
     fun playsASongOfUnknownDurationWithTheSliderMoving() {
@@ -116,13 +118,13 @@ class PlayerScreenUnknownDurationTest {
         awaitPlaying()
 
         showPlayerScreen()
+        onMain { PlaybackController.from(context).seekTo(0) }
 
-        Thread.sleep(tickMs)
-        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMs) { sliderPosition() > 0f }
 
-        val position = sliderNode().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        val position = sliderPosition()
 
-        assertTrue("the slider never moved: $position", position > 0f && position <= 1f)
+        assertTrue("the slider went past the end: $position", position <= 1f)
     }
 
     /**
@@ -158,6 +160,10 @@ class PlayerScreenUnknownDurationTest {
      * 範囲を持つノードは画面にSliderしかないので、他の条件で絞り込まない。
      */
     private fun sliderNode() = composeTestRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+
+    private fun sliderPosition(): Float {
+        return sliderNode().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+    }
 
     private fun assertSliderAt(position: Float) {
         sliderNode().assertRangeInfoEquals(ProgressBarRangeInfo(position, 0f..1f))
