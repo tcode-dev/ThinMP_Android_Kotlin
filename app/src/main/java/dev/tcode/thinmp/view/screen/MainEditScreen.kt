@@ -30,8 +30,8 @@ fun MainEditScreen(viewModel: MainEditViewModel = hiltViewModel()) {
 
     ConstraintLayout(Modifier.fillMaxSize()) {
         EditCollapsingTopAppBarView(uiState.loaded, callback) {
-            items(uiState.menu, key = { it.key }) { item ->
-                EditRowView(stringResource(item.id), item.visibility, Modifier.clickable { viewModel.setMainMenuVisibility(item.key) })
+            items(uiState.menu, key = { it.route }) { item ->
+                EditRowView(stringResource(item.id), item.visibility, Modifier.clickable { viewModel.setMainMenuVisibility(item.route) })
             }
             // メニューとショートカットは一覧なので読み込むまで表示されないが、
             // この3行は固定なので最初から表示されてしまう。

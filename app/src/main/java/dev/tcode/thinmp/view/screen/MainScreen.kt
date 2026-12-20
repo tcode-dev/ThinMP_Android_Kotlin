@@ -112,10 +112,10 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     DividerView()
                 }
             }
-            items(items = uiState.menu, key = { it.key }, span = { GridItemSpan(spanCount) }) { item ->
+            items(items = uiState.menu, key = { it.route }, span = { GridItemSpan(spanCount) }) { item ->
                 if (item.visibility) {
                     PlainRowView(stringResource(item.id), modifier = Modifier.clickable {
-                        navigator.navigate(item.key)
+                        navigator.navigate(item.route)
                     })
                 }
             }

@@ -60,11 +60,11 @@ class MainEditViewModel @Inject constructor(application: Application, private va
         }
     }
 
-    fun setMainMenuVisibility(target: String) {
+    fun setMainMenuVisibility(route: String) {
         _uiState.update { currentState ->
             val map = currentState.menu.map {
-                if (it.key == target) {
-                    MainMenuItem(it.id, it.key, !it.visibility)
+                if (it.route == route) {
+                    it.copy(visibility = !it.visibility)
                 } else {
                     it
                 }
@@ -113,7 +113,7 @@ class MainEditViewModel @Inject constructor(application: Application, private va
             val config = ConfigStore(getApplication())
 
             uiState.value.menu.forEach {
-                config.saveMainMenuVisibility(it.key, it.visibility)
+                config.saveMainMenuVisibility(it.configKey, it.visibility)
             }
 
             config.saveShortcutVisibility(uiState.value.shortcutVisibility)
