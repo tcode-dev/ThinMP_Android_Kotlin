@@ -5,12 +5,17 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 
 private const val PREFERENCES_NAME = "thinmp_preferences"
-private const val PREFERENCES_REPEAT_KEY = "repeat"
+/**
+ * リピートは名前で保存するので、RepeatStateの並び順を変えても保存した値の意味は変わらない。
+ * ordinalのIntを入れていた"repeat"とは別のキーにしている。
+ * DataStoreのキーは名前だけで比べるので、同じキーを文字列として読むとClassCastExceptionになるからだ。
+ */
+private const val PREFERENCES_REPEAT_KEY = "repeatState"
 private const val PREFERENCES_SHUFFLE_KEY = "shuffle"
 private const val PREFERENCES_SHORTCUT_KEY = "shortcut"
 private const val PREFERENCES_RECENTLY_ALBUMS_KEY = "recentlyAlbums"
@@ -31,14 +36,14 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(PR
  */
 class ConfigStore(private val context: Context) {
     suspend fun getRepeat(): RepeatState {
-        val value = getInt(PREFERENCES_REPEAT_KEY) ?: return RepeatState.OFF
+        val value = getString(PREFERENCES_REPEAT_KEY) ?: return RepeatState.OFF
 
-        // ordinalで保存しているので、範囲外の値が残っていてもOFFとして扱う。
-        return RepeatState.entries.getOrElse(value) { RepeatState.OFF }
+        // 名前を変えたり値を消したりしたときは、読めない値が残るのでOFFとして扱う。
+        return RepeatState.entries.find { it.name == value } ?: RepeatState.OFF
     }
 
     suspend fun saveRepeat(value: RepeatState) {
-        saveInt(PREFERENCES_REPEAT_KEY, value.ordinal)
+        saveString(PREFERENCES_REPEAT_KEY, value.name)
     }
 
     suspend fun getShuffle(): Boolean {
@@ -73,15 +78,15 @@ class ConfigStore(private val context: Context) {
         saveBoolean(PREFERENCES_RECENTLY_ALBUMS_KEY, value)
     }
 
-    private suspend fun getInt(key: String): Int? {
+    private suspend fun getString(key: String): String? {
         val preferences = context.dataStore.data.first()
-        val preferencesKey = intPreferencesKey(key)
+        val preferencesKey = stringPreferencesKey(key)
 
         return preferences[preferencesKey]
     }
 
-    private suspend fun saveInt(key: String, value: Int) {
-        val preferencesKey = intPreferencesKey(key)
+    private suspend fun saveString(key: String, value: String) {
+        val preferencesKey = stringPreferencesKey(key)
 
         context.dataStore.edit { preferences ->
             preferences[preferencesKey] = value
