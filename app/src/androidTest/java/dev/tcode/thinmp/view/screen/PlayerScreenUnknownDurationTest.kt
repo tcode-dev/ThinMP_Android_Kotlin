@@ -20,6 +20,7 @@ import dev.tcode.thinmp.activity.HiltTestActivity
 import dev.tcode.thinmp.assertHasAudio
 import dev.tcode.thinmp.model.media.SongModel
 import dev.tcode.thinmp.player.MusicService
+import dev.tcode.thinmp.player.MusicServiceWatcher
 import dev.tcode.thinmp.player.PlaybackController
 import dev.tcode.thinmp.repository.SongRepository
 import dev.tcode.thinmp.view.nav.INavigator
@@ -75,8 +76,10 @@ class PlayerScreenUnknownDurationTest {
         assertHasAudio(songs.size)
         untaggedSong = withoutDuration(songs.first())
 
+        // 前のテストのサービスが残っていると、その状態から始まってしまう。
+        MusicServiceWatcher.stopAndAwait(context, timeoutMs)
+
         // 画面が読むPlaybackControllerは、アプリではMainActivityが接続するが、ここにはない。
-        // 接続を待って、前のテストの状態ではなくこのサービスの状態から始める。
         // この接続が、下のstartの間でサービスを生かしておく役目も持つ。
         awaitControllerConnected()
     }
