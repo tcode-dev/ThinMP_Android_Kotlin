@@ -39,9 +39,11 @@
 
 * Accompanist - https://google.github.io/accompanist
 * Coil - https://github.com/coil-kt/coil
+* DataStore - https://developer.android.com/jetpack/androidx/releases/datastore
 * hilt - https://developer.android.com/training/dependency-injection/hilt-android
 * Jetpack Compose - https://developer.android.com/jetpack/compose
 * Material Icons - https://fonts.google.com/icons?selected=Material+Icons
+* Media3 - https://developer.android.com/jetpack/androidx/releases/media3
 * Room - https://developer.android.com/jetpack/androidx/releases/room
 
 ## Permission
