@@ -8,6 +8,7 @@
       "Bash(./gradlew *)",
       "Bash(adb *)",
       "Bash(~/Library/Android/sdk/platform-tools/adb *)",
+      "Bash(emulator *)",
       "Bash(~/Library/Android/sdk/emulator/emulator *)",
       "Bash(./tools/*)",
 
