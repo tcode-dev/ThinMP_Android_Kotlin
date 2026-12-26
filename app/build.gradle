@@ -31,9 +31,6 @@ android {
     buildFeatures {
         compose = true
     }
-    sourceSets {
-        androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
-    }
     packagingOptions {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
@@ -68,7 +65,6 @@ dependencies {
     // ComposeのテストルールもクリックとwaitForIdleにEspressoを使うので、3.7.0が必要。
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4:1.12.1'
-    androidTestImplementation "androidx.room:room-testing:2.8.5"
     androidTestImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0'
     debugImplementation 'androidx.compose.ui:ui-tooling:1.12.1'
     debugImplementation 'androidx.compose.ui:ui-test-manifest:1.12.1'
