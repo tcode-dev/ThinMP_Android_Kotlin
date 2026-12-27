@@ -262,6 +262,10 @@ class MusicService : MediaSessionService() {
      * PlaybackControllerはURIを付けずにmedia idとメタデータだけを送る。
      * Media3の既定の実装はURIのないMediaItemを拒否するので、ここでidから再生用のURIを作る。
      *
+     * システムやアシスタントからのplayFromSearchなどもここに届く。
+     * 自分の曲として読めない項目が1つでもあれば要求ごと断り、今のキューと再生を残す。
+     * 受け付けると、キューが再生できない項目に置き換わってしまう。
+     *
      * ここでサービスをstartもする。
      * MediaSessionServiceがstartするのは再生が始まってからなので、それまではバインドされているだけで、
      * 読み込み中や読み込みに失敗したときに接続が切れるとサービスごと消えてしまう。
@@ -270,6 +274,10 @@ class MusicService : MediaSessionService() {
         override fun onAddMediaItems(
             mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
+            if (mediaItems.any { it.toSongModel() == null }) {
+                return Futures.immediateFailedFuture(UnsupportedOperationException("not a song from PlaybackController"))
+            }
+
             startService(Intent(this@MusicService, MusicService::class.java))
 
             val items = mediaItems.map { it.buildUpon().setUri(songMediaUri(it.mediaId)).build() }
