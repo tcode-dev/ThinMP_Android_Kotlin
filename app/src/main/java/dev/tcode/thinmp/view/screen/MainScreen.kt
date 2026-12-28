@@ -2,7 +2,6 @@ package dev.tcode.thinmp.view.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,6 +53,7 @@ import dev.tcode.thinmp.view.util.CustomLifecycleEventObserver
 import dev.tcode.thinmp.view.util.DividerView
 import dev.tcode.thinmp.view.util.EmptyMiniPlayerView
 import dev.tcode.thinmp.view.util.gridSpanCount
+import dev.tcode.thinmp.view.util.tapAndLongPress
 import dev.tcode.thinmp.viewModel.MainViewModel
 
 @Composable
@@ -132,9 +131,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                         ShortcutDropdownMenuItemView(shortcut.itemId, callback, onToggled = { viewModel.load() })
                     }) { callback ->
                         GridCellView(index, spanCount) {
-                            ShortcutCellView(shortcut.primaryText, shortcut.secondaryText, shortcut.imageUri, shortcut.type, Modifier.pointerInput(Unit) {
-                                detectTapGestures(onLongPress = { callback() }, onTap = { navigator.navigate(shortcut.url) })
-                            })
+                            ShortcutCellView(shortcut.primaryText, shortcut.secondaryText, shortcut.imageUri, shortcut.type, Modifier.tapAndLongPress(onLongPress = callback) { navigator.navigate(shortcut.url) })
                         }
                     }
                 }
@@ -148,9 +145,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                         ShortcutDropdownMenuItemView(album.albumId, callback, onToggled = { viewModel.load() })
                     }) { callback ->
                         GridCellView(index, spanCount) {
-                            AlbumCellView(album.name, album.artistName, album.getImageUri(), Modifier.pointerInput(Unit) {
-                                detectTapGestures(onLongPress = { callback() }, onTap = { navigator.albumDetail(album.albumId) })
-                            })
+                            AlbumCellView(album.name, album.artistName, album.getImageUri(), Modifier.tapAndLongPress(onLongPress = callback) { navigator.albumDetail(album.albumId) })
                         }
                     }
                 }

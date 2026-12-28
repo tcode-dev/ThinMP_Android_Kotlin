@@ -2,7 +2,6 @@ package dev.tcode.thinmp.view.screen
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -57,6 +55,7 @@ import dev.tcode.thinmp.view.util.CustomLifecycleEventObserver
 import dev.tcode.thinmp.view.util.gridSpanCount
 import dev.tcode.thinmp.view.util.isHeightMedium
 import dev.tcode.thinmp.view.util.isLandscape
+import dev.tcode.thinmp.view.util.tapAndLongPress
 import dev.tcode.thinmp.viewModel.ArtistDetailViewModel
 
 @Composable
@@ -151,9 +150,7 @@ fun ArtistDetailScreen(id: ArtistId, viewModel: ArtistDetailViewModel = hiltView
                         ShortcutDropdownMenuItemView(album.albumId, callback)
                     }) { callback ->
                         GridCellView(index, spanCount) {
-                            AlbumCellView(album.name, album.artistName, album.getImageUri(), Modifier.pointerInput(Unit) {
-                                detectTapGestures(onLongPress = { callback() }, onTap = { navigator.albumDetail(album.albumId) })
-                            })
+                            AlbumCellView(album.name, album.artistName, album.getImageUri(), Modifier.tapAndLongPress(onLongPress = callback) { navigator.albumDetail(album.albumId) })
                         }
                     }
                 }
@@ -172,9 +169,7 @@ fun ArtistDetailScreen(id: ArtistId, viewModel: ArtistDetailViewModel = hiltView
                         FavoriteSongDropdownMenuItemView(song.songId, callback)
                         PlaylistDropdownMenuItemView(callbackPlaylist)
                     }) { callback ->
-                        MediaRowView(song.name, song.artistName, song.getImageUri(), Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { callback() }, onTap = { viewModel.start(song.songId) })
-                        })
+                        MediaRowView(song.name, song.artistName, song.getImageUri(), Modifier.tapAndLongPress(onLongPress = callback) { viewModel.start(song.songId) })
                     }
                 }
             }

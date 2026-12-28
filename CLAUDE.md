@@ -144,7 +144,7 @@ app/src/main/java/dev/tcode/thinmp/
 - Registerのインターフェースは、メソッドごとにその場でリポジトリを作る
 - ProGuard/R8の難読化・最適化は有効にしていない
 - 一覧はすべて行のidをkeyにする(`items(key = …)`)ので、行のcompositionがほかの行に使い回されることはない。
-  画面の`Modifier.pointerInput(Unit)`や`DropdownMenuView`の`remember { }`にkeyがないのはそのためだ。
+  `Modifier.tapAndLongPress`の`pointerInput(Unit)`や`DropdownMenuView`の`remember { }`にkeyがないのはそのためだ。
   行のidはその行のcompositionの中で変わらないので、keyにしても`Unit`と同じになる。
   **`pointerInput(Unit)`を`pointerInput(id)`に変えないこと。**
   `853a6e9`まではitemのkeyがないことへの回避策としてそうしていたが、keyを付けたことで不要になり、外した。

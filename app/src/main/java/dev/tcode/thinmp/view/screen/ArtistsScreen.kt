@@ -1,12 +1,10 @@
 package dev.tcode.thinmp.view.screen
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.tcode.thinmp.R
@@ -18,6 +16,7 @@ import dev.tcode.thinmp.view.nav.LocalNavigator
 import dev.tcode.thinmp.view.row.DropdownMenuView
 import dev.tcode.thinmp.view.row.PlainRowView
 import dev.tcode.thinmp.view.util.CustomLifecycleEventObserver
+import dev.tcode.thinmp.view.util.tapAndLongPress
 import dev.tcode.thinmp.viewModel.ArtistsViewModel
 
 @Composable
@@ -34,9 +33,7 @@ fun ArtistsScreen(viewModel: ArtistsViewModel = hiltViewModel()) {
                     FavoriteArtistDropdownMenuItemView(artist.artistId, callback)
                     ShortcutDropdownMenuItemView(artist.artistId, callback)
                 }) { callback ->
-                    PlainRowView(artist.name, Modifier.pointerInput(Unit) {
-                        detectTapGestures(onLongPress = { callback() }, onTap = { navigator.artistDetail(artist.artistId) })
-                    })
+                    PlainRowView(artist.name, Modifier.tapAndLongPress(onLongPress = callback) { navigator.artistDetail(artist.artistId) })
                 }
             }
         }

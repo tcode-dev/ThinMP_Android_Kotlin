@@ -30,6 +30,7 @@
 
     <string name="back">Back</string>
     <string name="menu">More options</string>
+    <string name="open_menu">Open menu</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="previous">Previous</string>
