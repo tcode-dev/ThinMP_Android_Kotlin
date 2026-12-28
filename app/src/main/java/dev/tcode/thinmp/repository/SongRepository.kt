@@ -26,7 +26,11 @@ class SongRepository(context: Context, uri: Uri = MediaStore.Audio.Media.EXTERNA
         MediaStore.Audio.Media.CD_TRACK_NUMBER
     )
 ) {
-    private val trackSortOrder = "${numberSortOrder(MediaStore.Audio.Media.DISC_NUMBER)}, ${numberSortOrder(MediaStore.Audio.Media.CD_TRACK_NUMBER)}"
+    /**
+     * トラック番号が同じ曲や番号のない曲の順序が不定にならないように、最後は_IDで決める。
+     */
+    private val trackSortOrder =
+        "${numberSortOrder(MediaStore.Audio.Media.DISC_NUMBER)}, ${numberSortOrder(MediaStore.Audio.Media.CD_TRACK_NUMBER)}, ${MediaStore.Audio.Media._ID} ASC"
 
     suspend fun findById(songId: SongId): SongModel? {
         return get(MediaStore.Audio.Media._ID + " = ? AND " + MediaStore.Audio.Media.IS_MUSIC + " = 1", arrayOf(songId.id))
@@ -36,11 +40,14 @@ class SongRepository(context: Context, uri: Uri = MediaStore.Audio.Media.EXTERNA
         return getListByIds(MediaStore.Audio.Media._ID, songIds.map { it.id }, MediaStore.Audio.Media.IS_MUSIC + " = 1")
     }
 
+    /**
+     * 同じ名前の別のアルバムの曲が混ざらないように、ALBUMの後にALBUM_IDで並べる。
+     */
     suspend fun findByArtistId(artistId: ArtistId): List<SongModel> {
         return getList(
             MediaStore.Audio.Media.ARTIST_ID + " = ? AND " + MediaStore.Audio.Media.IS_MUSIC + " = 1",
             arrayOf(artistId.id),
-            "${MediaStore.Audio.Media.ALBUM} ASC, $trackSortOrder"
+            "${MediaStore.Audio.Media.ALBUM} ASC, ${MediaStore.Audio.Media.ALBUM_ID} ASC, $trackSortOrder"
         )
     }
 

@@ -88,6 +88,24 @@ class SongRepositorySortOrderTest {
         assertEquals(listOf("d1t2", "d2t1"), names(repository.findByArtistId(insertedSong().artistId)))
     }
 
+    /**
+     * 同じ名前の2枚のアルバムは、フォルダーを分けて別のALBUM_IDにする。
+     */
+    @Test
+    fun albumsWithTheSameNameAreNotMixedInAnArtistsSongs() = runBlocking {
+        insertTrack("a1", null, "1", "Music/thinmp_test_order_a/")
+        insertTrack("b1", null, "1", "Music/thinmp_test_order_b/")
+        insertTrack("a2", null, "2", "Music/thinmp_test_order_a/")
+        insertTrack("b2", null, "2", "Music/thinmp_test_order_b/")
+
+        val songs = repository.findByArtistId(insertedSong().artistId)
+        val albumIds = songs.map { it.albumId.id.toLong() }
+
+        assertEquals(2, albumIds.distinct().size)
+        assertEquals(albumIds.sorted(), albumIds)
+        assertEquals(listOf("1", "2", "1", "2"), names(songs).map { it.drop(1) })
+    }
+
     private suspend fun insertedSong(): SongModel {
         return repository.findAll().first { it.name.startsWith(TITLE_PREFIX) }
     }
@@ -96,10 +114,10 @@ class SongRepositorySortOrderTest {
         return songs.map { it.name.removePrefix(TITLE_PREFIX) }
     }
 
-    private fun insertTrack(name: String, disc: String?, track: String) {
+    private fun insertTrack(name: String, disc: String?, track: String, relativePath: String = "Music/") {
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, "$TITLE_PREFIX$name.mp3")
-            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, relativePath)
             put(MediaStore.Audio.Media.MIME_TYPE, "audio/mpeg")
             put(MediaStore.Audio.Media.TITLE, "$TITLE_PREFIX$name")
             put(MediaStore.Audio.Media.ARTIST, "thinmp_test_order_artist")
