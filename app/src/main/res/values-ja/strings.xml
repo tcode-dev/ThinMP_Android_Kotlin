@@ -28,6 +28,20 @@
     <string name="add_shortcut">ショートカットに追加</string>
     <string name="remove_shortcut">ショートカットから削除</string>
 
+    <string name="back">戻る</string>
+    <string name="menu">その他のオプション</string>
+    <string name="play">再生</string>
+    <string name="pause">一時停止</string>
+    <string name="previous">前の曲</string>
+    <string name="next">次の曲</string>
+    <string name="repeat">リピート</string>
+    <string name="repeat_off">オフ</string>
+    <string name="repeat_one">1曲</string>
+    <string name="repeat_all">全曲</string>
+    <string name="shuffle">シャッフル</string>
+    <string name="favorite_artist">アーティストのお気に入り</string>
+    <string name="favorite_song">曲のお気に入り</string>
+
     <string name="permission_audio_denied">音楽ファイルへのアクセスを許可すると曲の再生ができます。</string>
     <string name="permission_denied_advice">何度も拒否するとダイアログが表示されなくなりますが、設定から権限を変更できます。</string>
     <string name="permission_request">アクセスを許可する</string>

@@ -1,6 +1,5 @@
 package dev.tcode.thinmp.view.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -31,7 +30,7 @@ fun MainEditScreen(viewModel: MainEditViewModel = hiltViewModel()) {
     ConstraintLayout(Modifier.fillMaxSize()) {
         EditCollapsingTopAppBarView(uiState.loaded, callback) {
             items(uiState.menu, key = { it.route }) { item ->
-                EditRowView(stringResource(item.id), item.visibility, Modifier.clickable { viewModel.setMainMenuVisibility(item.route) })
+                EditRowView(stringResource(item.id), item.visibility) { viewModel.setMainMenuVisibility(item.route) }
             }
             // メニューとショートカットは一覧なので読み込むまで表示されないが、
             // この3行は固定なので最初から表示されてしまう。
@@ -40,10 +39,10 @@ fun MainEditScreen(viewModel: MainEditViewModel = hiltViewModel()) {
             // 見出しだけが出るのも避けるため、まとめて読み込み後に表示する。
             if (uiState.loaded) {
                 item {
-                    EditRowView(stringResource(R.string.shortcut), uiState.shortcutVisibility, Modifier.clickable { viewModel.setShortcutVisibility() })
+                    EditRowView(stringResource(R.string.shortcut), uiState.shortcutVisibility) { viewModel.setShortcutVisibility() }
                 }
                 item {
-                    EditRowView(stringResource(R.string.recently_added), uiState.recentlyAlbumsVisibility, Modifier.clickable { viewModel.setRecentlyAlbumsVisibility() })
+                    EditRowView(stringResource(R.string.recently_added), uiState.recentlyAlbumsVisibility) { viewModel.setRecentlyAlbumsVisibility() }
                 }
                 item {
                     SectionTitleView(stringResource(R.string.shortcut))

@@ -4,15 +4,15 @@ import android.app.Application
 import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.tcode.thinmp.R
 import dev.tcode.thinmp.activity.HiltTestActivity
 import dev.tcode.thinmp.assertHasAudio
 import dev.tcode.thinmp.config.ConfigStore
@@ -106,8 +106,7 @@ class PlayerScreenPlaylistPopupTest {
         }
         awaitText(first.name)
 
-        // アイコンにcontentDescriptionがないので、画面で最後のクリックできるノードとして探す。
-        composeTestRule.onAllNodes(hasClickAction()).onLast().performClick()
+        composeTestRule.onNodeWithContentDescription(application.getString(R.string.add_playlist)).performClick()
         awaitText(playlistName)
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync { PlaybackController.from(application).next() }

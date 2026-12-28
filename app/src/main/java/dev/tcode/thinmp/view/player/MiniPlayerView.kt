@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.tcode.thinmp.R
@@ -59,10 +61,10 @@ fun MiniPlayerView(viewModel: MiniPlayerViewModel = hiltViewModel()) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier
             .size(StyleConstant.BUTTON_SIZE.dp)
             .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-            .clickable { viewModel.toggle() }) {
+            .clickable(role = Role.Button) { viewModel.toggle() }) {
             Icon(
                 painter = painterResource(id = if (uiState.isPlaying) R.drawable.round_pause_24 else R.drawable.round_play_arrow_24),
-                contentDescription = null,
+                contentDescription = stringResource(if (uiState.isPlaying) R.string.pause else R.string.play),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
             )
@@ -70,10 +72,10 @@ fun MiniPlayerView(viewModel: MiniPlayerViewModel = hiltViewModel()) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier
             .size(StyleConstant.BUTTON_SIZE.dp)
             .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-            .clickable { viewModel.next() }) {
+            .clickable(role = Role.Button) { viewModel.next() }) {
             Icon(
                 painter = painterResource(id = R.drawable.round_skip_next_24),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.next),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
             )

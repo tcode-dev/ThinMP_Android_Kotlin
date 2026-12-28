@@ -3,20 +3,16 @@ package dev.tcode.thinmp.view.screen
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.activity.HiltTestActivity
-import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.model.media.valueObject.AlbumId
 import dev.tcode.thinmp.model.media.valueObject.ArtistId
 import dev.tcode.thinmp.model.media.valueObject.PlaylistId
@@ -43,6 +39,7 @@ class EditMenuCloseTest {
 
     private val navigator = RecordingNavigator()
     private lateinit var edit: String
+    private lateinit var menu: String
 
     @Before
     fun setUp() {
@@ -50,6 +47,7 @@ class EditMenuCloseTest {
 
         InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(application.packageName, "android.permission.READ_MEDIA_AUDIO")
         edit = application.getString(R.string.edit)
+        menu = application.getString(R.string.menu)
     }
 
     @Test
@@ -72,24 +70,12 @@ class EditMenuCloseTest {
             CompositionLocalProvider(LocalNavigator provides navigator) { screen() }
         }
 
-        openMenu()
+        composeTestRule.onNodeWithContentDescription(menu).performClick()
         awaitEdit(present = true)
         composeTestRule.onNodeWithText(edit).performClick()
         awaitEdit(present = false)
 
         assertEquals(listOf(destination), navigator.destinations)
-    }
-
-    /**
-     * メニューのボタンには文字も説明もないので、ボタンの大きさの要素のうち、いちばん上の段の右端にあるものを選ぶ。
-     */
-    private fun openMenu() {
-        val buttonPx = StyleConstant.BUTTON_SIZE * composeTestRule.density.density
-        val button = composeTestRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            .filter { it.size.width <= buttonPx + 1 }
-            .minWith(compareBy({ it.positionInRoot.y }, { -it.positionInRoot.x }))
-
-        composeTestRule.onNode(SemanticsMatcher("menu button") { it.id == button.id }).performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun awaitEdit(present: Boolean) {

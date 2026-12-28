@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,10 +95,10 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                         )
                         Box(contentAlignment = Alignment.Center, modifier = Modifier
                             .size(StyleConstant.BUTTON_SIZE.dp)
-                            .clickable { expanded.value = !expanded.value }) {
+                            .clickable(role = Role.Button) { expanded.value = !expanded.value }) {
                             Icon(
                                 painter = painterResource(id = R.drawable.round_more_vert_24),
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.menu),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(StyleConstant.ICON_SIZE.dp)
                             )

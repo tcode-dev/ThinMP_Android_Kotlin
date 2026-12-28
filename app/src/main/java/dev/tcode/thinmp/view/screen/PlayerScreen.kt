@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -69,6 +74,13 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
     val edgeSize: Dp = minSize / 100 * 18
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    val repeatDescription = stringResource(
+        when (uiState.repeat) {
+            RepeatState.OFF -> R.string.repeat_off
+            RepeatState.ONE -> R.string.repeat_one
+            RepeatState.ALL -> R.string.repeat_all
+        }
+    )
 
     CustomLifecycleEventObserver(viewModel)
     OnEvent(viewModel.queueEmptied) { navigator.backFromEvent() }
@@ -178,24 +190,24 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable { viewModel.prev() }) {
-                    Icon(painter = painterResource(id = R.drawable.round_skip_previous_24), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp))
+                    .clickable(role = Role.Button) { viewModel.prev() }) {
+                    Icon(painter = painterResource(id = R.drawable.round_skip_previous_24), contentDescription = stringResource(R.string.previous), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp))
                 }
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable { viewModel.toggle() }) {
+                    .clickable(role = Role.Button) { viewModel.toggle() }) {
                     Icon(
                         painter = painterResource(id = if (uiState.isPlaying) R.drawable.round_pause_24 else R.drawable.round_play_arrow_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(if (uiState.isPlaying) R.string.pause else R.string.play),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(88.dp)
                     )
                 }
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable { viewModel.next() }) {
+                    .clickable(role = Role.Button) { viewModel.next() }) {
                     Icon(
-                        painter = painterResource(id = R.drawable.round_skip_next_24), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp)
+                        painter = painterResource(id = R.drawable.round_skip_next_24), contentDescription = stringResource(R.string.next), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp)
                     )
                 }
             }
@@ -206,10 +218,11 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                     modifier = Modifier
                         .size(StyleConstant.BUTTON_SIZE.dp)
                         .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                        .clickable { viewModel.changeRepeat() }) {
+                        .clickable(role = Role.Button) { viewModel.changeRepeat() }
+                        .semantics { stateDescription = repeatDescription }) {
                     Icon(
                         painter = painterResource(id = if (uiState.repeat == RepeatState.ONE) R.drawable.round_repeat_one_24 else R.drawable.round_repeat_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.repeat),
                         modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp),
                         tint = if (uiState.repeat == RepeatState.OFF) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f) else MaterialTheme.colorScheme.primary,
                     )
@@ -218,10 +231,10 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                     modifier = Modifier
                         .size(StyleConstant.BUTTON_SIZE.dp)
                         .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                        .clickable { viewModel.changeShuffle() }) {
+                        .toggleable(value = uiState.shuffle, role = Role.Switch) { viewModel.changeShuffle() }) {
                     Icon(
                         painter = painterResource(id = R.drawable.round_shuffle_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.shuffle),
                         tint = if (uiState.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                         modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
                     )
@@ -229,12 +242,12 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .size(StyleConstant.BUTTON_SIZE.dp)
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable {
+                    .toggleable(value = uiState.isFavoriteArtist, role = Role.Switch) {
                         viewModel.favoriteArtist()
                     }) {
                     Icon(
                         painter = painterResource(id = R.drawable.round_person_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.favorite_artist),
                         tint = if (uiState.isFavoriteArtist) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                         modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
                     )
@@ -242,12 +255,12 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .size(StyleConstant.BUTTON_SIZE.dp)
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable {
+                    .toggleable(value = uiState.isFavoriteSong, role = Role.Switch) {
                         viewModel.favoriteSong()
                     }) {
                     Icon(
                         painter = painterResource(id = R.drawable.round_favorite_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.favorite_song),
                         tint = if (uiState.isFavoriteSong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                         modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
                     )
@@ -255,12 +268,12 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier
                     .size(StyleConstant.BUTTON_SIZE.dp)
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         popupSongId.value = uiState.songId
                     }) {
                     Icon(
                         painter = painterResource(id = R.drawable.round_playlist_add_24),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.add_playlist),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(StyleConstant.IMAGE_SIZE.dp)
                     )
