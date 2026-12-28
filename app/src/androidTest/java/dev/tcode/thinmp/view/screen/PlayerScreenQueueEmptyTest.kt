@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import dev.tcode.thinmp.model.media.valueObject.PlaylistId
 
 /**
- * 失敗した曲が最後の1曲だった場合、retry()はキューを空にする。
+ * 失敗した曲が最後の1曲だった場合、skipFailedSong()はキューを空にする。
  * そのあとプレーヤー画面のボタンを押してもmedia3は例外も出さずに無視するだけなので、
  * 画面には操作できるものがない。
  * ミニプレーヤーはこの状態で消えるので、プレーヤー画面も閉じなければならない。
@@ -110,7 +110,7 @@ class PlayerScreenQueueEmptyTest {
 
     /**
      * 曲が残っていれば同じ失敗でも回復できる。
-     * 画面がエラーを知る時点でretry()は次の曲を再生しているので、画面は閉じない。
+     * 画面がエラーを知る時点でskipFailedSong()は次の曲を再生しているので、画面は閉じない。
      *
      * 回復後の再生まで待ってから確かめるので、retryが終わるまで画面に閉じる時間を十分与えている。
      */

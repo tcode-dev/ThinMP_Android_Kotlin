@@ -72,7 +72,7 @@ class PlaybackController @Inject constructor(@ApplicationContext private val con
     val positionDiscontinuity: SharedFlow<Unit> = _positionDiscontinuity.asSharedFlow()
 
     /**
-     * サービスが再生できない曲(ファイルが消えた曲)を外したことの通知。
+     * サービスが再生できない曲(ファイルが消えた曲や壊れた曲)を外したことの通知。
      * 曲リストはこれで再読み込みする。
      * 接続中、つまり画面が見えている間だけ届く。
      */

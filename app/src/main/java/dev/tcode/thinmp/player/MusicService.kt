@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 class MusicService : MediaSessionService() {
     companion object {
         /**
-         * retry()が再生できない曲を外したときに、接続中のコントローラーへ送る。
+         * skipFailedSong()が再生できない曲を外したときに、接続中のコントローラーへ送る。
          * 曲リストはこれを受けて再読み込みする。
          * キューの変化は新しい一覧の再生でも起きるので、それでは判断できない。
          */
@@ -50,7 +50,7 @@ class MusicService : MediaSessionService() {
     /**
      * onCreate()で作り、onDestroy()まで使い続ける。
      * 曲を変えるときはsetMediaItems()でキューを置き換えるので、プレーヤーがないことはないが、
-     * キューが空のこと(最初のstart()の前、retry()が最後の曲を外した後)はある。
+     * キューが空のこと(最初のstart()の前、skipFailedSong()が最後の曲を外した後)はある。
      * 操作はその状態でも動かなければならない。
      */
     private lateinit var exoPlayer: ExoPlayer
@@ -80,6 +80,12 @@ class MusicService : MediaSessionService() {
      * リスナーがそれを保存し直さないようにする。
      */
     private var applyingStoredConfig = false
+
+    /**
+     * 今の曲で、一時的なエラーから準備し直したかどうか。
+     * 準備し直しても直らないときに、繰り返し続けないようにする。
+     */
+    private var preparedAgain = false
 
     /**
      * setHandleAudioBecomingNoisyで、有線イヤホンやBluetoothが外れたら一時停止する。
@@ -159,8 +165,8 @@ class MusicService : MediaSessionService() {
         }
     }
 
-    private fun onError() {
-        retry()
+    private fun onUnplayableSong() {
+        skipFailedSong()
         mediaSession.broadcastCustomCommand(SONG_REMOVED, Bundle.EMPTY)
     }
 
@@ -173,7 +179,7 @@ class MusicService : MediaSessionService() {
      * playWhenReadyはエラーの前のままなので、play()は呼ばない。
      * 一時停止中に失敗した曲に当たった場合は、一時停止のまま次の曲に移る。
      */
-    private fun retry() {
+    private fun skipFailedSong() {
         if (exoPlayer.mediaItemCount == 0) return
 
         val currentIndex = exoPlayer.currentMediaItemIndex
@@ -190,6 +196,17 @@ class MusicService : MediaSessionService() {
 
         // 外した曲より後ろの曲は、インデックスが1つ前にずれる。
         exoPlayer.seekTo(if (nextIndex > currentIndex) nextIndex - 1 else nextIndex, 0)
+        exoPlayer.prepare()
+    }
+
+    /**
+     * 1曲につき1回だけ、エラーになった位置から続ける。
+     * それでも失敗したら止めたままにし、再生ボタンでの再開に任せる。
+     */
+    private fun prepareAgain() {
+        if (preparedAgain) return
+
+        preparedAgain = true
         exoPlayer.prepare()
     }
 
@@ -251,10 +268,30 @@ class MusicService : MediaSessionService() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            // ファイルが削除された曲
-            if (error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND) {
-                onError()
+            when (error.errorCode) {
+                // ファイルが削除された曲、壊れている曲、対応していない形式の曲。
+                // 準備し直しても同じエラーになる。
+                // 途中で切れたファイルは、中身が指す位置がファイルの外になるのでREAD_POSITION_OUT_OF_RANGEになる。
+                PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+                PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+                PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+                PlaybackException.ERROR_CODE_DECODING_FAILED,
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> onUnplayableSong()
+
+                // 曲ではなく端末の側の失敗なので、曲は外さない。
+                // TIMEOUTは、再生が進まなくなったことをExoPlayerが検出したとき。
+                PlaybackException.ERROR_CODE_TIMEOUT,
+                PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED,
+                PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+                PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> prepareAgain()
             }
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            preparedAgain = false
         }
     }
 

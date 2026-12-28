@@ -31,7 +31,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * 再生するものがない状態(まだ何もキューに入れていない、またはretry()がキューを空にした)でも、
+ * 再生するものがない状態(まだ何もキューに入れていない、またはskipFailedSong()がキューを空にした)でも、
  * 画面に残ったボタンからの操作はサービスに届く。
  * それでクラッシュしないことを確かめる。
  *
@@ -100,7 +100,7 @@ class MusicServicePlayerGuardTest {
     }
 
     /**
-     * 唯一の曲が失敗し、retry()がキューを空にしてプレーヤーを止めた状態。
+     * 唯一の曲が失敗し、skipFailedSong()がキューを空にしてプレーヤーを止めた状態。
      * ミニプレーヤーは消えるが、画面に残ったボタンからの操作は届きうる。
      */
     @Test

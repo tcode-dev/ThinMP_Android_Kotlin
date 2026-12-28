@@ -160,7 +160,7 @@ app/src/main/java/dev/tcode/thinmp/
   再読み込みで`ThinMPNavHost()`をViewModelごと作り直してメイン画面から読み直す。
   MediaStoreを読むコルーチンを足すときは、同じく`catching`で包む。
   包み忘れるとクラッシュするが、失敗を0件として黙って表示するよりはよい。
-  削除されたファイルは、例外ではなく`MusicService`の`onPlayerError()`に`ERROR_CODE_IO_FILE_NOT_FOUND`として届く。
+  削除されたファイルや壊れたファイルは、例外ではなく`MusicService`の`onPlayerError()`にエラーコードとして届く。
   権限はどの画面よりも先に`PermissionView`で確かめる。
   残るのは不正なselectionやソート順、Roomの`SQLiteException`で、これはプログラムの誤りか回復できないものなので捕まえない。
   まとめて`catch`すると、クラッシュではなく空の画面として現れてしまう
