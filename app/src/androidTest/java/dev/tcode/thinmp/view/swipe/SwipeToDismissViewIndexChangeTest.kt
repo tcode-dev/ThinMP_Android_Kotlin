@@ -51,12 +51,12 @@ class SwipeToDismissViewIndexChangeTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("a").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithTag("a", useUnmergedTree = true).performTouchInput { swipeLeft() }
         composeTestRule.waitUntil(timeoutMs) { rows.size == 2 }
         composeTestRule.waitForIdle()
 
         // bはいまインデックス0。最初のcompositionのコールバックのままなら1(=c)を消してしまう。
-        composeTestRule.onNodeWithTag("b").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithTag("b", useUnmergedTree = true).performTouchInput { swipeLeft() }
         composeTestRule.waitUntil(timeoutMs) { rows.size == 1 }
         composeTestRule.waitForIdle()
 

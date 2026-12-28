@@ -31,6 +31,7 @@
     <string name="back">戻る</string>
     <string name="menu">その他のオプション</string>
     <string name="open_menu">メニューを開く</string>
+    <string name="delete">削除</string>
     <string name="play">再生</string>
     <string name="pause">一時停止</string>
     <string name="previous">前の曲</string>
