@@ -3,13 +3,16 @@ package dev.tcode.thinmp.view.playlist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -68,20 +72,10 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
         ) {
             if (uiState.playlists.isNotEmpty() && !isCreate) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = StyleConstant.PADDING_SMALL.dp), horizontalArrangement = Arrangement.SpaceEvenly
+                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Text(stringResource(R.string.create_playlist),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { isCreate = true })
-                    Text(stringResource(R.string.cancel),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { callback() })
+                    PopupTextButton(stringResource(R.string.create_playlist)) { isCreate = true }
+                    PopupTextButton(stringResource(R.string.cancel)) { callback() }
                 }
                 // Popupは画面からはみ出した部分を切り捨てるので、一覧の高さを抑えてスクロールさせる。
                 // 上の「作成」「キャンセル」の行と余白が画面に収まるよう、画面の高さの6割を上限にする。
@@ -148,5 +142,20 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
                 }
             }
         }
+    }
+}
+
+/**
+ * 文字だけでは小さくてタップしにくいので、ボタンをBUTTON_SIZE四方以上に広げる。
+ */
+@Composable
+private fun PopupTextButton(text: String, onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
+            .clickable { onClick() }
+            .defaultMinSize(minWidth = StyleConstant.BUTTON_SIZE.dp, minHeight = StyleConstant.BUTTON_SIZE.dp)) {
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary)
     }
 }

@@ -2,10 +2,13 @@ package dev.tcode.thinmp.view.playlist
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.tcode.thinmp.R
@@ -146,6 +149,20 @@ class PlaylistRegisterPopupRegisteredTest {
         composeTestRule.waitForIdle()
 
         assertFalse(closed)
+    }
+
+    /**
+     * 一覧の上の「プレイリストを作成」と「キャンセル」は、48dp四方以上のボタンになる。
+     */
+    @Test
+    fun buttonsAboveTheListAreLargeEnoughToTap() {
+        showPopup()
+
+        listOf(R.string.create_playlist, R.string.cancel).forEach {
+            composeTestRule.onNodeWithText(application.getString(it))
+                .assertWidthIsAtLeast(48.dp)
+                .assertHeightIsAtLeast(48.dp)
+        }
     }
 
     private fun showPopup(callback: () -> Unit = {}) {
