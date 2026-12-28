@@ -19,7 +19,7 @@ class ArtistRepository(context: Context, uri: Uri = MediaStore.Audio.Artists.EXT
     )
 ) {
     suspend fun findAll(): List<ArtistModel> {
-        return getList(sortOrder = MediaStore.Audio.Artists.ARTIST + " ASC")
+        return getList(sortOrder = MediaStore.Audio.Artists.ARTIST + " COLLATE NOCASE ASC")
     }
 
     suspend fun findById(artistId: ArtistId): ArtistModel? {

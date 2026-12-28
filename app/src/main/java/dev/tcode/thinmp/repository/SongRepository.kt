@@ -47,7 +47,7 @@ class SongRepository(context: Context, uri: Uri = MediaStore.Audio.Media.EXTERNA
         return getList(
             MediaStore.Audio.Media.ARTIST_ID + " = ? AND " + MediaStore.Audio.Media.IS_MUSIC + " = 1",
             arrayOf(artistId.id),
-            "${MediaStore.Audio.Media.ALBUM} ASC, ${MediaStore.Audio.Media.ALBUM_ID} ASC, $trackSortOrder"
+            "${MediaStore.Audio.Media.ALBUM} COLLATE NOCASE ASC, ${MediaStore.Audio.Media.ALBUM_ID} ASC, $trackSortOrder"
         )
     }
 
@@ -84,7 +84,7 @@ class SongRepository(context: Context, uri: Uri = MediaStore.Audio.Media.EXTERNA
         return getList(
             MediaStore.Audio.Media.IS_MUSIC + " = 1",
             null,
-            MediaStore.Audio.Media.TITLE + " ASC"
+            MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC"
         )
     }
 

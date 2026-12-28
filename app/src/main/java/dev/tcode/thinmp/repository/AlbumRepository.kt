@@ -17,7 +17,7 @@ class AlbumRepository(context: Context, uri: Uri = MediaStore.Audio.Albums.EXTER
     /**
      * 同じ名前のアルバムの順序が不定にならないように、最後は_IDで決める。
      */
-    private val albumSortOrder = "${MediaStore.Audio.Albums.ALBUM} ASC, ${MediaStore.Audio.Albums._ID} ASC"
+    private val albumSortOrder = "${MediaStore.Audio.Albums.ALBUM} COLLATE NOCASE ASC, ${MediaStore.Audio.Albums._ID} ASC"
 
     suspend fun findAll(): List<AlbumModel> {
         return getList(sortOrder = albumSortOrder)
