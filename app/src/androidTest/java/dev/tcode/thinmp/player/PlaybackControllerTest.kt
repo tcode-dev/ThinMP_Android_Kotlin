@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.media3.session.MediaController
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -140,6 +142,26 @@ class PlaybackControllerTest {
         } finally {
             onMain { store.clear() }
         }
+    }
+
+    /**
+     * 画面が見えている間に接続が切れても、操作がまた効くようになる。
+     *
+     * セッションの解放は外から起こせないので、内部のコントローラーを切断する。
+     * セッションが解放されたときも、コントローラーは同じrelease()を通って切れる。
+     */
+    @Test
+    fun reconnectsWhenTheSessionGoesAway() {
+        val field = PlaybackController::class.java.getDeclaredField("controller").apply { isAccessible = true }
+        val disconnected = onMain { field.get(controller) as MediaController }
+
+        onMain { disconnected.release() }
+
+        await("the controller never reconnected") { onMain { controller.isConnected() } }
+        assertNotSame(disconnected, onMain { field.get(controller) })
+
+        onMain { controller.start(listOf(song), 0) }
+        awaitPlaying()
     }
 
     private fun awaitPlaying() {

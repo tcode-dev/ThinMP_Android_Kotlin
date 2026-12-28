@@ -162,7 +162,7 @@ class PlayerViewModel @Inject constructor(application: Application, private val 
 
     /**
      * キューが空なら画面を閉じる。
-     * 画面を開いている間にretry()で再生できる曲がなくなったときと、
+     * 画面を開いている間にskipFailedSong()で再生できる曲がなくなったときと、
      * プロセスが終了した後にNavHostがこの画面を復元したときに空になる。
      * ミニプレーヤーも同じ状態で消える。
      * 開いたままだと、どの操作も空のプレーヤーに届くだけになる。
@@ -171,7 +171,7 @@ class PlayerViewModel @Inject constructor(application: Application, private val 
      * 空のままリピートなどが変わっても呼ばれるので、通知は空になったときの1回だけにする。
      * 2回通知すると、前の画面まで閉じてしまう。
      *
-     * retry()が次の曲を見つけた場合はキューが空にならないので、画面はそのまま。
+     * skipFailedSong()が次の曲を見つけた場合はキューが空にならないので、画面はそのまま。
      */
     private fun onState(state: PlaybackState) {
         cancelSeekBarProgressTask()

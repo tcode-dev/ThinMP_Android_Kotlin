@@ -12,7 +12,9 @@ import dev.tcode.thinmp.config.ConfigStore
 import dev.tcode.thinmp.config.RepeatState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -57,6 +59,24 @@ class MusicServiceConfigLoadTest {
 
         await("the stored repeat was never applied") { onMain { controller.repeatMode } == Player.REPEAT_MODE_ONE }
         await("the stored shuffle was never applied") { onMain { controller.shuffleModeEnabled } }
+    }
+
+    /**
+     * 変えた直後にサービスが破棄されても、保存は最後まで終わらなければならない。
+     * 書き込みが破棄より先に終わることもあるので、繰り返して確かめる。
+     */
+    @Test
+    fun aChangeIsSavedEvenIfTheServiceIsDestroyedRightAway() = runBlocking {
+        repeat(30) {
+            val repeatState = if (it % 2 == 0) RepeatState.ALL else RepeatState.ONE
+            val controller = connect()
+
+            onMain { controller.repeatMode = repeatState.toRepeatMode() }
+            unbind()
+
+            withTimeoutOrNull(1_000) { while (config.getRepeat() != repeatState) delay(20) }
+            assertEquals("the repeat mode was lost at round $it", repeatState, config.getRepeat())
+        }
     }
 
     private suspend fun resetConfig() {

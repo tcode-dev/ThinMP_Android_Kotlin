@@ -31,7 +31,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * 再生するものがない状態(まだ何もキューに入れていない、またはretry()がキューを空にした)でも、
+ * 再生するものがない状態(まだ何もキューに入れていない、またはskipFailedSong()がキューを空にした)でも、
  * 画面に残ったボタンからの操作はサービスに届く。
  * それでクラッシュしないことを確かめる。
  *
@@ -61,6 +61,8 @@ class MusicServicePlayerGuardTest {
 
         // 前のテストのサービスがキューを持ったまま残っていると、まだ何も受け取っていない状態を確かめられない。
         MusicServiceWatcher.stopAndAwait(context, timeoutMs)
+        // 保存したキューが残っていると、再生の操作でそこから再開する。
+        runBlocking { PlaybackQueueStore(context).save(StoredQueue(emptyList(), 0, 0)) }
 
         // 再生でサービスがフォアグラウンドになるため、アプリを前面に出しておく。
         // バックグラウンドからのフォアグラウンド化はプラットフォームに拒否される。
@@ -100,7 +102,7 @@ class MusicServicePlayerGuardTest {
     }
 
     /**
-     * 唯一の曲が失敗し、retry()がキューを空にしてプレーヤーを止めた状態。
+     * 唯一の曲が失敗し、skipFailedSong()がキューを空にしてプレーヤーを止めた状態。
      * ミニプレーヤーは消えるが、画面に残ったボタンからの操作は届きうる。
      */
     @Test

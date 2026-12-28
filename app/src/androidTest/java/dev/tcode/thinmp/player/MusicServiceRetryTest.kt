@@ -1,8 +1,11 @@
 package dev.tcode.thinmp.player
 
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.provider.MediaStore
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -23,14 +26,17 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+private const val BROKEN_SONG_TITLE = "thinmp_test_broken"
+
 /**
- * ファイルが消えた曲はERROR_CODE_IO_FILE_NOT_FOUNDになり、サービスはその曲を外して次の曲を再生する。
+ * ファイルが消えた曲や壊れた曲はエラーになり、サービスはその曲を外して次の曲を再生する。
  * 最初の曲が消えていて、エラーの時点で一度も再生が始まっていない場合も同じでなければならない。
  *
  * 回復したことは「実在する曲が再生中であること」でしか確かめられないので、
@@ -59,6 +65,7 @@ class MusicServiceRetryTest {
         config = ConfigStore(context)
         grantPermission("android.permission.READ_MEDIA_AUDIO")
 
+        deleteBrokenSong()
         songs = SongRepository(context).findAll()
         assertHasAudio(songs.size)
         realSong = songs.first()
@@ -80,6 +87,7 @@ class MusicServiceRetryTest {
         // 参照するとUninitializedPropertyAccessExceptionになり、setUpの失敗の報告を隠してしまう。
         // scenarioがなければ再生していないので、設定は変わっておらず、resetConfig()も要らない。
         if (!::scenario.isInitialized) return@runBlocking
+        deleteBrokenSong()
         if (::controller.isInitialized) runOnMain { controller.release() }
         context.stopService(Intent(context, MusicService::class.java))
         scenario.close()
@@ -105,6 +113,18 @@ class MusicServiceRetryTest {
         startOnController(controller, listOf(missingSong("999999998"), missingSong("999999997"), realSong), 0)
 
         waitUntilPlaying()
+        assertEquals(realSong.id, runOnMain { controller.currentMediaItem?.mediaId })
+    }
+
+    /**
+     * ファイルはあるが、音声として読めない曲も外す。
+     */
+    @Test
+    fun playsTheNextSongWhenTheFirstOneIsBroken() {
+        startOnController(controller, listOf(brokenSong(), realSong), 0)
+
+        waitUntilPlaying()
+        assertEquals(1, runOnMain { controller.mediaItemCount })
         assertEquals(realSong.id, runOnMain { controller.currentMediaItem?.mediaId })
     }
 
@@ -219,6 +239,33 @@ class MusicServiceRetryTest {
 
     private fun missingSong(id: String): SongModel {
         return SongModel(SongId(id), "missing", ArtistId(""), "", AlbumId(""), "", 0, "")
+    }
+
+    /**
+     * 中身が音声ではないファイルを、曲としてMediaStoreに入れる。
+     */
+    private fun brokenSong(): SongModel {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "$BROKEN_SONG_TITLE.wav")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/")
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav")
+        }
+        val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+
+        assertNotNull("could not insert the broken song", uri)
+        resolver.openOutputStream(uri!!)!!.use { it.write(ByteArray(4096) { index -> (index % 7).toByte() }) }
+
+        return missingSong(ContentUris.parseId(uri).toString())
+    }
+
+    /**
+     * 前回の実行がtearDownの前に止まっていても影響しないよう、setUpでも呼ぶ。
+     */
+    private fun deleteBrokenSong() {
+        context.contentResolver.delete(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.Audio.Media.DISPLAY_NAME} = ?", arrayOf("$BROKEN_SONG_TITLE.wav")
+        )
     }
 
     private fun waitUntilPlaying() {

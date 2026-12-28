@@ -20,7 +20,7 @@ data class MiniPlayerUiState(
 /**
  * PlaybackController.stateを現在値から引き継ぐので、
  * 開いたばかりの画面でも最初のフレームから再生中の曲を表示できる。
- * キューに曲があるときだけ表示するので、retry()でキューが空になれば消える。
+ * キューに曲があるときだけ表示するので、skipFailedSong()でキューが空になれば消える。
  */
 @HiltViewModel
 class MiniPlayerViewModel @Inject constructor(application: Application, private val playbackController: PlaybackController) : AndroidViewModel(application) {

@@ -72,7 +72,7 @@ class PlaybackController @Inject constructor(@ApplicationContext private val con
     val positionDiscontinuity: SharedFlow<Unit> = _positionDiscontinuity.asSharedFlow()
 
     /**
-     * サービスが再生できない曲(ファイルが消えた曲)を外したことの通知。
+     * サービスが再生できない曲(ファイルが消えた曲や壊れた曲)を外したことの通知。
      * 曲リストはこれで再読み込みする。
      * 接続中、つまり画面が見えている間だけ届く。
      */
@@ -106,6 +106,19 @@ class PlaybackController @Inject constructor(@ApplicationContext private val con
             _songRemoved.tryEmit(Unit)
 
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
+        /**
+         * 画面が見えている間にセッションが解放されたら、つなぎ直す。
+         * 切れたコントローラーへの操作は何も起こさないので、そのままではボタンが効かなくなる。
+         * release()で自分から切ったときも呼ばれるが、その時点でcontrollerは外してある。
+         */
+        override fun onDisconnected(controller: MediaController) {
+            if (this@PlaybackController.controller !== controller) return
+
+            this@PlaybackController.controller = null
+            controllerFuture = null
+            connect()
         }
     }
 
