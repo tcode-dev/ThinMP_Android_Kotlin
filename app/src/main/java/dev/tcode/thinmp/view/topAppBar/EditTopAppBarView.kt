@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -58,14 +59,15 @@ fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) 
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
-                .padding(start = StyleConstant.PADDING_LARGE.dp, end = StyleConstant.PADDING_LARGE.dp)
+                .padding(horizontal = (StyleConstant.PADDING_LARGE - StyleConstant.PADDING_SMALL).dp)
                 .clickable {},
         ) {
             Box(contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(alignment = Alignment.CenterStart)
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable { navigator.back() }) {
+                    .clickable { navigator.back() }
+                    .editButtonSize()) {
                 Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.primary)
             }
             Box(contentAlignment = Alignment.Center, modifier = Modifier.align(alignment = Alignment.Center)) {
@@ -76,7 +78,8 @@ fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) 
                 .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
                 .clickable(enabled = enabled) {
                     callback()
-                }) {
+                }
+                .editButtonSize()) {
                 Text(
                     stringResource(R.string.done),
                     color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = DISABLED_ALPHA)
@@ -84,4 +87,12 @@ fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) 
             }
         }
     }
+}
+
+/**
+ * 文字だけでは小さくてタップしにくいので、ボタンを広げる。
+ * 左右に広げた分はバーの余白から引いているので、文字は画面の端からPADDING_LARGEの位置に来る。
+ */
+private fun Modifier.editButtonSize(): Modifier {
+    return defaultMinSize(minWidth = StyleConstant.BUTTON_SIZE.dp, minHeight = StyleConstant.BUTTON_SIZE.dp).padding(horizontal = StyleConstant.PADDING_SMALL.dp)
 }
