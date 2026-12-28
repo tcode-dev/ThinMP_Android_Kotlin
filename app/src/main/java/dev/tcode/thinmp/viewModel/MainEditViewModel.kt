@@ -104,22 +104,28 @@ class MainEditViewModel @Inject constructor(application: Application, private va
 
     /**
      * PlaylistsEditViewModel.save()を参照。
+     *
+     * 書き込みが複数に分かれ、その間も画面は操作を受け付けるので、
+     * 状態は最初に1回だけ読み、完了を押した時点の設定を保存する。
      */
     fun save() {
         if (saveJob != null) return
-        if (!uiState.value.loaded) return
+
+        val state = uiState.value
+
+        if (!state.loaded) return
 
         saveJob = viewModelScope.launch {
             val config = ConfigStore(getApplication())
 
-            uiState.value.menu.forEach {
+            state.menu.forEach {
                 config.saveMainMenuVisibility(it.configKey, it.visibility)
             }
 
-            config.saveShortcutVisibility(uiState.value.shortcutVisibility)
-            config.saveRecentlyAlbumsVisibility(uiState.value.recentlyAlbumsVisibility)
+            config.saveShortcutVisibility(state.shortcutVisibility)
+            config.saveRecentlyAlbumsVisibility(state.recentlyAlbumsVisibility)
 
-            reorderShortcuts(uiState.value.shortcuts.map { it.id })
+            reorderShortcuts(state.shortcuts.map { it.id })
             saved.emit(Unit)
         }
     }
