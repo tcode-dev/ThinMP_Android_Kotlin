@@ -14,8 +14,13 @@ import dev.tcode.thinmp.model.media.valueObject.ArtistId
 class AlbumRepository(context: Context, uri: Uri = MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI) : MediaStoreRepository<AlbumModel>(
     context, uri, arrayOf(MediaStore.Audio.Albums._ID, MediaStore.Audio.Albums.ALBUM, MediaStore.Audio.Media.ARTIST_ID, MediaStore.Audio.Albums.ARTIST)
 ) {
+    /**
+     * 同じ名前のアルバムの順序が不定にならないように、最後は_IDで決める。
+     */
+    private val albumSortOrder = "${MediaStore.Audio.Albums.ALBUM} ASC, ${MediaStore.Audio.Albums._ID} ASC"
+
     suspend fun findAll(): List<AlbumModel> {
-        return getList(sortOrder = MediaStore.Audio.Albums.ALBUM + " ASC")
+        return getList(sortOrder = albumSortOrder)
     }
 
     suspend fun findById(albumId: AlbumId): AlbumModel? {
@@ -30,7 +35,7 @@ class AlbumRepository(context: Context, uri: Uri = MediaStore.Audio.Albums.EXTER
         return getList(
             MediaStore.Audio.Media.ARTIST_ID + " = ?",
             arrayOf(artistId.id),
-            "${MediaStore.Audio.Media.ALBUM} ASC"
+            albumSortOrder
         )
     }
 
