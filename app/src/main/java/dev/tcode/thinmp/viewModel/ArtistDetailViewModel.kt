@@ -49,7 +49,15 @@ class ArtistDetailViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             mediaStoreFailure.catching {
                 val service = ArtistDetailService(getApplication())
-                val artist = service.findById(id) ?: return@launch
+                val artist = service.findById(id)
+
+                // 曲がすべて消えると、MediaStoreからアーティストの行もなくなる。
+                // 消えた曲を残さないように一覧を空にし、何の画面か分かるように名前は残す。
+                if (artist == null) {
+                    _uiState.update { it.copy(secondaryText = "0 albums, 0 songs", albums = emptyList(), songs = emptyList()) }
+
+                    return@launch
+                }
 
                 _uiState.update { currentState ->
                     currentState.copy(

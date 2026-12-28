@@ -44,7 +44,15 @@ class AlbumDetailViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             mediaStoreFailure.catching {
                 val service = AlbumDetailService(getApplication())
-                val album = service.findById(id) ?: return@launch
+                val album = service.findById(id)
+
+                // 曲がすべて消えると、MediaStoreからアルバムの行もなくなる。
+                // 消えた曲を残さないように一覧を空にし、何の画面か分かるように見出しは残す。
+                if (album == null) {
+                    _uiState.update { it.copy(songs = emptyList()) }
+
+                    return@launch
+                }
 
                 _uiState.update { currentState ->
                     currentState.copy(
