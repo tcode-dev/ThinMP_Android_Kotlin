@@ -361,7 +361,7 @@ class MusicService : MediaSessionService() {
             when (error.errorCode) {
                 // ファイルが削除された曲、壊れている曲、対応していない形式の曲。
                 // 準備し直しても同じエラーになる。
-                // 途中で切れたファイルは、中身が指す位置がファイルの外になるのでREAD_POSITION_OUT_OF_RANGEになる。
+                // 途中で切れたファイルは、読み始める位置がファイルの外ならREAD_POSITION_OUT_OF_RANGEになる。
                 PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
                 PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
                 PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
@@ -377,6 +377,10 @@ class MusicService : MediaSessionService() {
                 PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED,
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> prepareAgain()
+
+                // 読んでいる途中でファイルが終わる曲と、一時的な読み込みの失敗の、どちらでもこのコードになる。
+                // 準備し直しても失敗したら、曲の側の問題とみなす。
+                PlaybackException.ERROR_CODE_IO_UNSPECIFIED -> if (preparedAgain) onUnplayableSong() else prepareAgain()
             }
         }
 
