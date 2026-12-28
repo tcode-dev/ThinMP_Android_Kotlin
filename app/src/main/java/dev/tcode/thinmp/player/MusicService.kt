@@ -1,7 +1,11 @@
 package dev.tcode.thinmp.player
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Bundle
 import android.os.Looper
 import androidx.annotation.OptIn
@@ -18,10 +22,14 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.activity.MainActivity
 import dev.tcode.thinmp.config.ConfigStore
 import dev.tcode.thinmp.constant.NotificationConstant
+import dev.tcode.thinmp.model.media.valueObject.SongId
+import dev.tcode.thinmp.repository.MediaStoreQueryException
+import dev.tcode.thinmp.repository.SongRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,6 +64,7 @@ class MusicService : MediaSessionService() {
     private lateinit var exoPlayer: ExoPlayer
     private lateinit var mediaSession: MediaSession
     private lateinit var config: ConfigStore
+    private lateinit var queueStore: PlaybackQueueStore
 
     /**
      * 結果をプレーヤーに反映する読み込みのスコープ。
@@ -95,6 +104,13 @@ class MusicService : MediaSessionService() {
     private var preparedAgain = false
 
     /**
+     * メディアボタンで起動されたかどうか。
+     * MediaButtonReceiverはstartForegroundService()で起動するので、
+     * 再生するものがなくても、一度はフォアグラウンドにならないとシステムがアプリを落とす。
+     */
+    private var startedByMediaButton = false
+
+    /**
      * setHandleAudioBecomingNoisyで、有線イヤホンやBluetoothが外れたら一時停止する。
      * 停止ではなく一時停止なので、そのあと再生ボタンでそのまま再開できる。
      *
@@ -106,6 +122,7 @@ class MusicService : MediaSessionService() {
         super.onCreate()
 
         config = ConfigStore(baseContext)
+        queueStore = PlaybackQueueStore(baseContext)
         val audioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
         exoPlayer = ExoPlayer.Builder(applicationContext)
             .setLooper(Looper.getMainLooper())
@@ -218,13 +235,69 @@ class MusicService : MediaSessionService() {
     }
 
     /**
-     * プロセスが終了した後に再起動されても、キューが空で何もできないのでSTART_NOT_STICKYにする。
+     * プロセスが終了した後は、メディアボタンなどで求められるまで再生しないので、START_NOT_STICKYにする。
      * 通知のメディアボタンのIntentはsuperが処理するので、superは呼ぶ。
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == Intent.ACTION_MEDIA_BUTTON) startedByMediaButton = true
+
         super.onStartCommand(intent, flags, startId)
 
         return START_NOT_STICKY
+    }
+
+    /**
+     * 破棄された後の再開に使うキューを保存する。
+     * 再生中の位置は、一時停止や曲の変わり目などのイベントのときにだけ保存する。
+     */
+    private fun saveQueue() {
+        val songIds = (0 until exoPlayer.mediaItemCount).map { SongId(exoPlayer.getMediaItemAt(it).mediaId) }
+        val queue = StoredQueue(songIds, exoPlayer.currentMediaItemIndex, exoPlayer.currentPosition)
+
+        saveScope.launch { queueStore.save(queue) }
+    }
+
+    /**
+     * 保存したキューのうち、まだ端末にある曲を返す。
+     * 1曲もなければnull。
+     * 続きの曲が消えていたら、その次の曲を最初から再生する。
+     */
+    private suspend fun loadQueue(): MediaSession.MediaItemsWithStartPosition? {
+        val queue = queueStore.load() ?: return null
+        val songs = try {
+            SongRepository(this).findByIds(queue.songIds)
+        } catch (_: MediaStoreQueryException) {
+            // エラーを出す画面がないこともあるので、再開するものがないときと同じに扱う。
+            // 保存したキューは残るので、次に再開できる。
+            return null
+        }
+        val songsById = songs.associateBy { it.id }
+        val items = queue.songIds.mapNotNull { songsById[it.id]?.toMediaItem(withUri = true) }
+
+        if (items.isEmpty()) return null
+
+        val index = queue.songIds.take(queue.index).count { it.id in songsById }
+        val currentExists = queue.songIds.getOrNull(queue.index)?.id in songsById
+
+        return MediaSession.MediaItemsWithStartPosition(items, index.coerceAtMost(items.lastIndex), if (currentExists) queue.positionMs else 0)
+    }
+
+    /**
+     * メディアボタンで起動されたのに再生するものがないとき、フォアグラウンドになる約束を果たしてから終わる。
+     * 通知はすぐに消すので、内容は持たせない。
+     */
+    private fun stopWithoutPlayback() {
+        if (!startedByMediaButton) return
+
+        val channel = NotificationChannel(NotificationConstant.CHANNEL_ID, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)
+
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+
+        val notification = Notification.Builder(this, NotificationConstant.CHANNEL_ID).setSmallIcon(R.drawable.round_audiotrack_24).build()
+
+        startForeground(NotificationConstant.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     /**
@@ -243,6 +316,16 @@ class MusicService : MediaSessionService() {
     }
 
     inner class PlayerEventListener : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(
+                    Player.EVENT_TIMELINE_CHANGED,
+                    Player.EVENT_MEDIA_ITEM_TRANSITION,
+                    Player.EVENT_POSITION_DISCONTINUITY,
+                    Player.EVENT_IS_PLAYING_CHANGED
+                )
+            ) saveQueue()
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             // リピートがオフで最後の曲が終わるとSTATE_ENDEDになるので、再生順で最初の曲に戻して止める。
             // シャッフル中はキューの先頭ではなく、シャッフル順の最初の曲になる。
@@ -327,6 +410,33 @@ class MusicService : MediaSessionService() {
             val items = mediaItems.map { it.buildUpon().setUri(songMediaUri(it.mediaId)).build() }
 
             return Futures.immediateFuture(items.toMutableList())
+        }
+
+        /**
+         * キューが空のまま再生を求められたときに呼ばれる。
+         * サービスが破棄された後の、ヘッドセットの再生ボタンなどが当たる。
+         * 失敗を返すと、Media3は今のキューのまま再生を求める。
+         */
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession, controller: MediaSession.ControllerInfo, isForPlayback: Boolean
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val future = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+
+            serviceScope.launch {
+                val queue = loadQueue()
+
+                when {
+                    // 読み込んでいる間に、画面から別の曲の再生が始まった。
+                    exoPlayer.mediaItemCount > 0 -> future.setException(IllegalStateException("the queue is no longer empty"))
+                    queue == null -> {
+                        stopWithoutPlayback()
+                        future.setException(IllegalStateException("nothing to resume"))
+                    }
+                    else -> future.set(queue)
+                }
+            }
+
+            return future
         }
     }
 }
