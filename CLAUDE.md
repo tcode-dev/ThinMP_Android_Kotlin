@@ -205,8 +205,10 @@ app/src/main/java/dev/tcode/thinmp/
   `rememberCoroutineScope()`ではなく`viewModelScope`で行う
 - ドロップダウンメニューの項目は、`produceState(initialValue, id)`で状態を読み、effectと状態のkeyを揃える。
   書き込みにはidだけを渡し、表示していた状態は渡さない。メニューを開いている間に古くなっているかもしれないからだ
-- `MusicService`は、`ConfigStore`へのアクセスのために`serviceScope`を持つ(`onDestroy`でキャンセルする)。
-  `ViewModel`ではなく`Service`なので、`viewModelScope`がない
+- `MusicService`は`ViewModel`ではなく`Service`なので、`viewModelScope`の代わりに自分のスコープを2つ持つ。
+  読み込みは`serviceScope`で行い、`onDestroy`でキャンセルする。
+  保存は`saveScope`で行い、キャンセルしない。
+  キャンセルすると、破棄の直前に変えた値の書き込みが捨てられる
 - RoomのidをMediaStoreと突き合わせるサービス(`FavoriteSongsService`、`ShortcutService`、`PlaylistDetailService`など)は、
   何にも解決しなかったidを削除し、**すでに変換したリストを返す**。
   削除の後に関数を呼び直さないこと。

@@ -58,11 +58,18 @@ class MusicService : MediaSessionService() {
     private lateinit var config: ConfigStore
 
     /**
-     * ConfigStoreの読み書きをメインスレッドの外で行うためのスコープ。
+     * 結果をプレーヤーに反映する読み込みのスコープ。
      * onDestroy()でキャンセルする。
      */
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(serviceJob + Dispatchers.Main.immediate)
+
+    /**
+     * 保存のスコープ。
+     * 書き込みの途中でサービスが破棄されても最後まで終えるように、キャンセルしない。
+     * 保存する値はlaunchした時点で読み、破棄した後のプレーヤーには触れない。
+     */
+    private val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
      * onCreate()は保存値の読み込みを待たない。
@@ -257,14 +264,14 @@ class MusicService : MediaSessionService() {
             if (applyingStoredConfig) return
 
             repeatChangedByUser = true
-            serviceScope.launch { config.saveRepeat(repeatStateOf(exoPlayer.repeatMode)) }
+            saveScope.launch { config.saveRepeat(repeatStateOf(exoPlayer.repeatMode)) }
         }
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
             if (applyingStoredConfig) return
 
             shuffleChangedByUser = true
-            serviceScope.launch { config.saveShuffle(exoPlayer.shuffleModeEnabled) }
+            saveScope.launch { config.saveShuffle(exoPlayer.shuffleModeEnabled) }
         }
 
         override fun onPlayerError(error: PlaybackException) {
