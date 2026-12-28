@@ -1,4 +1,4 @@
-package dev.tcode.thinmp.application
+package dev.tcode.thinmp.player
 
 import android.content.Context
 import android.content.Intent
@@ -7,21 +7,18 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.tcode.thinmp.activity.MainActivity
-import dev.tcode.thinmp.player.MusicService
-import dev.tcode.thinmp.player.MusicServiceWatcher
 import org.junit.After
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * MainApplication.onActivityDestroyed()はActivityの破棄でサービスを止めるが、
- * 構成変更(ダークモード、フォントサイズ、ロケール)による再生成では止めてはいけない。
- * 止めるとアプリを表示したまま再生が止まる。
+ * バックグラウンドにある間、システムはメモリー不足などでActivityを破棄することがある。
+ * 構成変更(ダークモード、フォントサイズ、ロケール)でも破棄される。
+ * どちらでも、再生しているサービスは止まってはいけない。
  *
- * 構成変更の時点でPlaybackControllerの接続はonStop()で解放済みなので、サービスはバインドされていない。
+ * 破棄の時点でPlaybackControllerの接続はonStop()で解放済みなので、サービスはバインドされていない。
  * テストも同じ状態を作る。
  * バインドを持ったままだとサービスはそれだけで生き残り、テストが常に通ってしまう。
  *
@@ -33,7 +30,7 @@ import org.junit.runner.RunWith
  * 再生はしないので、音声ファイルは要らない。
  */
 @RunWith(AndroidJUnit4::class)
-class MainApplicationConfigChangeTest {
+class MusicServiceActivityDestroyTest {
     private val timeoutMs = 15_000L
 
     /**
@@ -69,18 +66,14 @@ class MainApplicationConfigChangeTest {
         assertFalse("the configuration change stopped the service", watcher.awaitDestroyed(quietMs))
     }
 
-    /**
-     * 本当にアプリを離れたときは止まること。
-     */
     @Test
-    fun theServiceStopsWhenTheActivityGoesAway() {
+    fun theServiceSurvivesTheActivity() {
         val watcher = MusicServiceWatcher.attach(context, timeoutMs)
 
         scenario!!.close()
         scenario = null
 
-        // stopService()は非同期なので、onDestroy()はclose()の後に来る。
-        assertTrue("the service outlived the activity", watcher.awaitDestroyed(timeoutMs))
+        assertFalse("the service went away with the activity", watcher.awaitDestroyed(quietMs))
     }
 
     private fun grantPermission(permission: String) {
