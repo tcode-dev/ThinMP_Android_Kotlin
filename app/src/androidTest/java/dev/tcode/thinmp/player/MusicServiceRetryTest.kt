@@ -33,7 +33,19 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val BROKEN_SONG_TITLE = "thinmp_test_broken"
+private const val BROKEN_SONG_NAME = "thinmp_test_broken.wav"
+private const val TRUNCATED_SONG_NAME = "thinmp_test_truncated.m4a"
+
+/**
+ * afconvertで作った2秒のm4a。
+ * 曲の情報(moov)が音声のデータ(mdat)より前にあるので、後ろを切っても曲として開ける。
+ */
+private const val M4A_ASSET = "thinmp_test.m4a"
+
+/**
+ * M4A_ASSETのmdatは4088バイト目から6663バイト目までなので、その途中になる。
+ */
+private const val TRUNCATED_SIZE = 5400
 
 /**
  * ファイルが消えた曲や壊れた曲はエラーになり、サービスはその曲を外して次の曲を再生する。
@@ -65,7 +77,7 @@ class MusicServiceRetryTest {
         config = ConfigStore(context)
         grantPermission("android.permission.READ_MEDIA_AUDIO")
 
-        deleteBrokenSong()
+        deleteInsertedSongs()
         songs = SongRepository(context).findAll()
         assertHasAudio(songs.size)
         realSong = songs.first()
@@ -87,7 +99,7 @@ class MusicServiceRetryTest {
         // 参照するとUninitializedPropertyAccessExceptionになり、setUpの失敗の報告を隠してしまう。
         // scenarioがなければ再生していないので、設定は変わっておらず、resetConfig()も要らない。
         if (!::scenario.isInitialized) return@runBlocking
-        deleteBrokenSong()
+        deleteInsertedSongs()
         if (::controller.isInitialized) runOnMain { controller.release() }
         context.stopService(Intent(context, MusicService::class.java))
         scenario.close()
@@ -125,6 +137,20 @@ class MusicServiceRetryTest {
 
         waitUntilPlaying()
         assertEquals(1, runOnMain { controller.mediaItemCount })
+        assertEquals(realSong.id, runOnMain { controller.currentMediaItem?.mediaId })
+    }
+
+    /**
+     * 途中で切れた曲は、切れたところまで再生してから外す。
+     * 1回目のエラーでは準備し直すだけなので、2回目のエラーで外れることも確かめている。
+     */
+    @Test
+    fun playsTheNextSongWhenTheFirstOneIsTruncated() {
+        startOnController(controller, listOf(truncatedSong(), realSong), 0)
+
+        await("the truncated song was never skipped") {
+            runOnMain { controller.mediaItemCount == 1 && controller.isPlaying }
+        }
         assertEquals(realSong.id, runOnMain { controller.currentMediaItem?.mediaId })
     }
 
@@ -242,19 +268,32 @@ class MusicServiceRetryTest {
     }
 
     /**
-     * 中身が音声ではないファイルを、曲としてMediaStoreに入れる。
+     * 中身が音声ではない曲。
      */
     private fun brokenSong(): SongModel {
+        return insertSong(BROKEN_SONG_NAME, "audio/x-wav", ByteArray(4096) { index -> (index % 7).toByte() })
+    }
+
+    private fun truncatedSong(): SongModel {
+        val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open(M4A_ASSET).use { it.readBytes() }
+
+        return insertSong(TRUNCATED_SONG_NAME, "audio/mp4", bytes.copyOf(TRUNCATED_SIZE))
+    }
+
+    /**
+     * ファイルを、曲としてMediaStoreに入れる。
+     */
+    private fun insertSong(name: String, mimeType: String, bytes: ByteArray): SongModel {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.DISPLAY_NAME, "$BROKEN_SONG_TITLE.wav")
+            put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/")
-            put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav")
+            put(MediaStore.Audio.Media.MIME_TYPE, mimeType)
         }
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
 
-        assertNotNull("could not insert the broken song", uri)
-        resolver.openOutputStream(uri!!)!!.use { it.write(ByteArray(4096) { index -> (index % 7).toByte() }) }
+        assertNotNull("could not insert $name", uri)
+        resolver.openOutputStream(uri!!)!!.use { it.write(bytes) }
 
         return missingSong(ContentUris.parseId(uri).toString())
     }
@@ -262,9 +301,11 @@ class MusicServiceRetryTest {
     /**
      * 前回の実行がtearDownの前に止まっていても影響しないよう、setUpでも呼ぶ。
      */
-    private fun deleteBrokenSong() {
+    private fun deleteInsertedSongs() {
         context.contentResolver.delete(
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.Audio.Media.DISPLAY_NAME} = ?", arrayOf("$BROKEN_SONG_TITLE.wav")
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            "${MediaStore.Audio.Media.DISPLAY_NAME} IN (?, ?)",
+            arrayOf(BROKEN_SONG_NAME, TRUNCATED_SONG_NAME)
         )
     }
 
