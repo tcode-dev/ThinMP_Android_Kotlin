@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -127,7 +128,7 @@ fun ArtistDetailScreen(id: ArtistId, viewModel: ArtistDetailViewModel = hiltView
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .height(25.dp)
+                            .heightIn(min = 25.dp)
                             .constrainAs(tertiary) {
                                 top.linkTo(parent.top, margin = secondaryTitlePosition)
                             },
