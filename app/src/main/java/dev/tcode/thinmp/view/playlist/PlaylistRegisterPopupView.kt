@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,7 +72,8 @@ fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: P
                 .padding(top = StyleConstant.PADDING_LARGE.dp, bottom = StyleConstant.PADDING_LARGE.dp)
         ) {
             if (uiState.playlists.isNotEmpty() && !isCreate) {
-                Row(
+                // フォントを大きくすると2つのボタンが1行に収まらないことがあるので、折り返す。
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     PopupTextButton(stringResource(R.string.create_playlist)) { isCreate = true }
