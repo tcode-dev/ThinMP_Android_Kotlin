@@ -53,11 +53,11 @@ class SwipeToDismissViewRowChangeTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("a").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithTag("a", useUnmergedTree = true).performTouchInput { swipeLeft() }
         composeTestRule.waitUntil(timeoutMs) { rows.size == 1 }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("b").assertIsDisplayed()
-        assertEquals("the row that moved up is drawn swiped away", 0f, composeTestRule.onNodeWithTag("b").getUnclippedBoundsInRoot().left.value, toleranceDp)
+        composeTestRule.onNodeWithTag("b", useUnmergedTree = true).assertIsDisplayed()
+        assertEquals("the row that moved up is drawn swiped away", 0f, composeTestRule.onNodeWithTag("b", useUnmergedTree = true).getUnclippedBoundsInRoot().left.value, toleranceDp)
     }
 }

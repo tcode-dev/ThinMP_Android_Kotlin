@@ -37,7 +37,7 @@ class SwipeToDismissViewCallbackCountTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("a").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithTag("a", useUnmergedTree = true).performTouchInput { swipeLeft() }
         composeTestRule.waitForIdle()
 
         assertEquals("callback invocations", 1, count)

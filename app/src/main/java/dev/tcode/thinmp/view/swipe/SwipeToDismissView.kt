@@ -7,6 +7,12 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import dev.tcode.thinmp.R
 
 /**
  * 一覧はitemのkeyに行のidを使うので、このcompositionは行と一緒に破棄され、
@@ -19,6 +25,8 @@ import androidx.compose.runtime.LaunchedEffect
  *
  * 編集画面のコールバックは行のidだけを取り込み、位置は取り込まない。
  * 位置で消すと、スワイプの確定までに一覧が入れ替わったときに別の行を消すか、範囲外で落ちる。
+ *
+ * TalkBackではスワイプで消せないので、同じコールバックを操作メニューの「削除」からも呼べるようにする。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,5 +35,13 @@ fun SwipeToDismissView(callback: () -> Unit, content: @Composable RowScope.() ->
     if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
         LaunchedEffect(Unit) { callback() }
     }
-    SwipeToDismissBox(state = dismissState, backgroundContent = {}, enableDismissFromStartToEnd = false, content = content)
+
+    val deleteLabel = stringResource(R.string.delete)
+
+    SwipeToDismissBox(state = dismissState, modifier = Modifier.semantics(mergeDescendants = true) {
+        customActions = listOf(CustomAccessibilityAction(deleteLabel) {
+            callback()
+            true
+        })
+    }, backgroundContent = {}, enableDismissFromStartToEnd = false, content = content)
 }

@@ -28,6 +28,23 @@
     <string name="add_shortcut">Add to a shortcut</string>
     <string name="remove_shortcut">Remove from shortcut</string>
 
+    <string name="back">Back</string>
+    <string name="menu">More options</string>
+    <string name="open_menu">Open menu</string>
+    <string name="delete">Delete</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="seek_bar">Playback position</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_off">Off</string>
+    <string name="repeat_one">One song</string>
+    <string name="repeat_all">All songs</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="favorite_artist">Favorite artist</string>
+    <string name="favorite_song">Favorite song</string>
+
     <string name="permission_audio_denied">Allow access to music files to play songs.</string>
     <string name="permission_denied_advice">If you deny repeatedly, the dialog will not appear, but you can change the permissions from the settings.</string>
     <string name="permission_request">Allow access</string>

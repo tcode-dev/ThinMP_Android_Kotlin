@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.constant.StyleConstant
@@ -25,10 +27,10 @@ fun BackButtonView(modifier: Modifier = Modifier) {
         modifier = modifier
             .size(StyleConstant.BUTTON_SIZE.dp)
             .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-            .clickable { navigator.back() }) {
+            .clickable(role = Role.Button) { navigator.back() }) {
         Icon(
             painter = painterResource(id = R.drawable.round_arrow_back_ios_24),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.back),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(StyleConstant.ICON_SIZE.dp)
         )

@@ -21,11 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.button.BackButtonView
 import dev.tcode.thinmp.view.title.PrimaryTitleView
+import dev.tcode.thinmp.view.util.blockTap
 
 @Composable
 fun DetailTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
@@ -47,8 +50,7 @@ fun DetailTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
                 .padding(start = StyleConstant.PADDING_TINY.dp, end = StyleConstant.PADDING_TINY.dp)
-                // 下の要素がタップに反応しないよう、空のclickableを設定する
-                .clickable {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+                .blockTap(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
         ) {
             BackButtonView()
             if (visible) {
@@ -57,10 +59,10 @@ fun DetailTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier
                 .size(StyleConstant.BUTTON_SIZE.dp)
                 .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                .clickable { toggle() }) {
+                .clickable(role = Role.Button) { toggle() }) {
                 Icon(
                     painter = painterResource(id = R.drawable.round_more_vert_24),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.menu),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(StyleConstant.ICON_SIZE.dp)
                 )
