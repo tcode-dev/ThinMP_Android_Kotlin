@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -74,6 +75,7 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
     val edgeSize: Dp = minSize / 100 * 18
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    val seekBarDescription = stringResource(R.string.seek_bar)
     val repeatDescription = stringResource(
         when (uiState.repeat) {
             RepeatState.OFF -> R.string.repeat_off
@@ -169,6 +171,7 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                 modifier = Modifier.padding(horizontal = 30.dp)
             ) {
                 Slider(value = uiState.sliderPosition,
+                    modifier = Modifier.semantics { contentDescription = seekBarDescription },
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
                         inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),

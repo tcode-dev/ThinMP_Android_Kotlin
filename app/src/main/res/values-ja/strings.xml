@@ -36,6 +36,7 @@
     <string name="pause">一時停止</string>
     <string name="previous">前の曲</string>
     <string name="next">次の曲</string>
+    <string name="seek_bar">再生位置</string>
     <string name="repeat">リピート</string>
     <string name="repeat_off">オフ</string>
     <string name="repeat_one">1曲</string>

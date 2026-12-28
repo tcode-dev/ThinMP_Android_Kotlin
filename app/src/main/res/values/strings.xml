@@ -36,6 +36,7 @@
     <string name="pause">Pause</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
+    <string name="seek_bar">Playback position</string>
     <string name="repeat">Repeat</string>
     <string name="repeat_off">Off</string>
     <string name="repeat_one">One song</string>

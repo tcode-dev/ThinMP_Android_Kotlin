@@ -5,7 +5,9 @@ import android.content.Intent
 import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
@@ -40,13 +42,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * シャッフルとリピートの状態は、見た目だけでなくセマンティクスにも出る。
- * TalkBackはセマンティクスしか読まないので、ないとオンかオフかがわからない。
+ * シャッフルとリピートの状態、シークバーの説明は、見た目だけでなくセマンティクスにも出る。
+ * TalkBackはセマンティクスしか読まないので、ないとオンかオフか、何のスライダーかがわからない。
  *
  * 端末に音声ファイルが1つ必要で、なければ失敗する(tools/push-test-audio.sh)。
  */
 @RunWith(AndroidJUnit4::class)
-class PlayerScreenButtonStateTest {
+class PlayerScreenSemanticsTest {
     private val timeoutMs = 15_000L
     private val pollMs = 50L
 
@@ -107,6 +109,12 @@ class PlayerScreenButtonStateTest {
 
             await(R.string.repeat, hasStateDescription(text(expected)))
         }
+    }
+
+    @Test
+    fun seekBarTellsWhatItIs() {
+        // 説明とスライダーの値が別のノードに分かれると、説明のないスライダーとして読まれる。
+        composeTestRule.onNodeWithContentDescription(text(R.string.seek_bar)).assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
     }
 
     private fun text(@StringRes id: Int): String = application.getString(id)
