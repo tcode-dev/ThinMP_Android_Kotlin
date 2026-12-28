@@ -157,7 +157,11 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
                 modifier = Modifier.padding(horizontal = 30.dp)
             ) {
                 Slider(value = uiState.sliderPosition,
-                    colors = SliderDefaults.colors(activeTrackColor = MaterialTheme.colorScheme.primary, thumbColor = MaterialTheme.colorScheme.primary),
+                    colors = SliderDefaults.colors(
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                    ),
                     onValueChange = { viewModel.seek(it) },
                     onValueChangeFinished = { viewModel.seekFinished() })
                 Row(
