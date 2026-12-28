@@ -3,7 +3,6 @@ package dev.tcode.thinmp.view.topAppBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.button.BackButtonView
 import dev.tcode.thinmp.view.title.PrimaryTitleView
+import dev.tcode.thinmp.view.util.blockTap
 
 @Composable
 fun PlainTopAppBarView(title: String, visible: Boolean) {
@@ -43,7 +43,7 @@ fun PlainTopAppBarView(title: String, visible: Boolean) {
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
                 .padding(start = StyleConstant.PADDING_TINY.dp, end = StyleConstant.BUTTON_SIZE.dp + StyleConstant.PADDING_TINY.dp)
-                .clickable {}, verticalAlignment = Alignment.CenterVertically
+                .blockTap(), verticalAlignment = Alignment.CenterVertically
         ) {
             BackButtonView()
             PrimaryTitleView(title)

@@ -28,6 +28,7 @@ import dev.tcode.thinmp.R
 import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.button.BackButtonView
 import dev.tcode.thinmp.view.title.PrimaryTitleView
+import dev.tcode.thinmp.view.util.blockTap
 
 @Composable
 fun DetailTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
@@ -49,8 +50,7 @@ fun DetailTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
                 .padding(start = StyleConstant.PADDING_TINY.dp, end = StyleConstant.PADDING_TINY.dp)
-                // 下の要素がタップに反応しないよう、空のclickableを設定する
-                .clickable {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+                .blockTap(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
         ) {
             BackButtonView()
             if (visible) {

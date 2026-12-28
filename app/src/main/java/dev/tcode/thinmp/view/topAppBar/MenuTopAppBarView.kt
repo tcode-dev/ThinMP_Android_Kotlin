@@ -28,6 +28,7 @@ import dev.tcode.thinmp.R
 import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.button.BackButtonView
 import dev.tcode.thinmp.view.title.PrimaryTitleView
+import dev.tcode.thinmp.view.util.blockTap
 
 @Composable
 fun MenuTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
@@ -49,7 +50,7 @@ fun MenuTopAppBarView(title: String, visible: Boolean, toggle: () -> Unit) {
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
                 .padding(start = StyleConstant.PADDING_TINY.dp, end = StyleConstant.PADDING_TINY.dp)
-                .clickable {},
+                .blockTap(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

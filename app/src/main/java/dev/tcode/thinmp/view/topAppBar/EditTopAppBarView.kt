@@ -24,6 +24,7 @@ import dev.tcode.thinmp.R
 import dev.tcode.thinmp.constant.StyleConstant
 import dev.tcode.thinmp.view.nav.LocalNavigator
 import dev.tcode.thinmp.view.title.PrimaryTitleView
+import dev.tcode.thinmp.view.util.blockTap
 
 /**
  * Materialの無効状態のアルファ値。
@@ -60,7 +61,7 @@ fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) 
                 .statusBarsPadding()
                 .height(StyleConstant.ROW_HEIGHT.dp)
                 .padding(horizontal = (StyleConstant.PADDING_LARGE - StyleConstant.PADDING_SMALL).dp)
-                .clickable {},
+                .blockTap(),
         ) {
             Box(contentAlignment = Alignment.Center,
                 modifier = Modifier
