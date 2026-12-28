@@ -1,5 +1,6 @@
 package dev.tcode.thinmp.view.screen
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -21,6 +22,7 @@ import dev.tcode.thinmp.player.PlaybackController
 import dev.tcode.thinmp.repository.SongRepository
 import dev.tcode.thinmp.view.nav.INavigator
 import dev.tcode.thinmp.view.nav.LocalNavigator
+import dev.tcode.thinmp.viewModel.PlayerViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -47,8 +49,10 @@ import dev.tcode.thinmp.model.media.valueObject.PlaylistId
  * 画面には操作できるものがない。
  * ミニプレーヤーはこの状態で消えるので、プレーヤー画面も閉じなければならない。
  *
- * 画面が閉じるのは「曲がある」状態から「曲がない」状態になったときだけなので、
- * どちらのテストもまず実在の曲を再生し、画面にタイトルが出たのを確かめてから失敗する曲を入れる。
+ * プロセスが終了した後に復元された画面も、キューが空なので同じように閉じる。
+ *
+ * キューが空のまま画面を開くとそれだけで閉じるので、失敗する曲を入れるテストは、
+ * まず実在の曲を再生してから画面を開き、タイトルが出たのを確かめる。
  * そのため端末に音声ファイルが必要で、なければ失敗する(tools/push-test-audio.sh)。
  */
 @RunWith(AndroidJUnit4::class)
@@ -125,16 +129,53 @@ class PlayerScreenQueueEmptyTest {
     }
 
     /**
-     * 画面を表示して曲を再生し、画面のリスナーが登録されて描画が始まった状態にする。
+     * プロセスが終了した後は、サービスに接続する前に画面が復元され、接続してもキューは空のまま。
+     * 接続するまでは空かどうかわからないので閉じず、接続したら1回だけ閉じる。
+     *
+     * アプリのPlaybackControllerはsetUpで接続済みなので、新しいプロセスの代わりに未接続のものを作って渡す。
+     */
+    @Test
+    fun leavesTheRestoredPlayerScreenOnceConnectedToAnEmptyQueue() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val controller = PlaybackController(context)
+        val viewModel = PlayerViewModel(context as Application, controller)
+
+        try {
+            composeTestRule.setContent {
+                CompositionLocalProvider(LocalNavigator provides navigator) {
+                    PlayerScreen(viewModel)
+                }
+            }
+
+            assertEquals("the screen left before it knew whether the queue was empty", 0, awaitBack(settleMs))
+
+            instrumentation.runOnMainSync { controller.connect() }
+
+            assertEquals("the restored screen did not leave exactly once", 1, awaitBack(timeoutMs))
+
+            // 空のまま状態が変わっても、もう一度閉じようとはしない。
+            instrumentation.runOnMainSync { controller.changeShuffle() }
+            Thread.sleep(settleMs)
+            instrumentation.runOnMainSync { controller.changeShuffle() }
+
+            assertEquals("the screen left again when the empty player changed", 1, awaitBack(timeoutMs))
+        } finally {
+            instrumentation.runOnMainSync { controller.release() }
+        }
+    }
+
+    /**
+     * 曲を再生してから画面を表示し、描画が始まった状態にする。
      */
     private fun showPlayerScreen() {
+        start(listOf(realSong))
+        awaitPlaying()
+
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigator provides navigator) {
                 PlayerScreen()
             }
         }
-
-        start(listOf(realSong))
 
         composeTestRule.waitUntil(timeoutMs) { composeTestRule.onAllNodesWithText(realSong.name).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -198,7 +239,7 @@ class PlayerScreenQueueEmptyTest {
             Thread.sleep(pollMs)
         }
 
-        throw AssertionError("the retry never started the song that is still there")
+        throw AssertionError("the song never started playing")
     }
 
     private fun awaitControllerConnected() {

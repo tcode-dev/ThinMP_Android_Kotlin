@@ -51,7 +51,7 @@ class PlayerViewModel @Inject constructor(application: Application, private val 
     private val INTERVAL_MS = 1000L
     private var favoriteJob: Job? = null
     private var seekBarJob: Job? = null
-    private var hadQueue = false
+    private var wasQueueEmpty = false
     private var isStopped = false
 
     /**
@@ -161,20 +161,28 @@ class PlayerViewModel @Inject constructor(application: Application, private val 
     }
 
     /**
-     * 画面を開いている間にキューが空になったら(retry()で再生できる曲がなくなったら)画面を閉じる。
+     * キューが空なら画面を閉じる。
+     * 画面を開いている間にretry()で再生できる曲がなくなったときと、
+     * プロセスが終了した後にNavHostがこの画面を復元したときに空になる。
      * ミニプレーヤーも同じ状態で消える。
      * 開いたままだと、どの操作も空のプレーヤーに届くだけになる。
+     *
+     * 接続する前はキューが空かどうかわからないので、閉じない。
+     * 空のままリピートなどが変わっても呼ばれるので、通知は空になったときの1回だけにする。
+     * 2回通知すると、前の画面まで閉じてしまう。
      *
      * retry()が次の曲を見つけた場合はキューが空にならないので、画面はそのまま。
      */
     private fun onState(state: PlaybackState) {
         cancelSeekBarProgressTask()
 
-        if (hadQueue && !state.hasQueue) {
+        val isQueueEmpty = state.hasConnected && !state.hasQueue
+
+        if (isQueueEmpty && !wasQueueEmpty) {
             viewModelScope.launch { queueEmptied.emit(Unit) }
         }
 
-        hadQueue = state.hasQueue
+        wasQueueEmpty = isQueueEmpty
 
         val song = state.currentSong ?: return
         val isSongChanged = _uiState.value.songId != song.songId

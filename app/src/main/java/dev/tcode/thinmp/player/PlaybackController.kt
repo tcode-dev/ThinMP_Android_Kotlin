@@ -41,6 +41,12 @@ data class PlaybackState(
     val repeat: RepeatState = RepeatState.OFF,
     val shuffle: Boolean = false,
     val hasQueue: Boolean = false,
+    /**
+     * 一度でもサービスに接続して、状態を受け取ったかどうか。
+     * falseの間は、hasQueueがfalseでもキューが空とは限らない。
+     * ほかの値と同じく、接続が切れても残る。
+     */
+    val hasConnected: Boolean = false,
 )
 
 /**
@@ -243,6 +249,7 @@ class PlaybackController @Inject constructor(@ApplicationContext private val con
             repeat = repeatStateOf(player.repeatMode),
             shuffle = player.shuffleModeEnabled,
             hasQueue = hasQueue,
+            hasConnected = true,
         )
 
         if (isSame(_state.value, state)) return
