@@ -51,6 +51,8 @@
     <string name="permission_settings_advice">アプリの設定で、音楽とオーディオへのアクセスを許可してください。</string>
     <string name="permission_open_settings">設定を開く</string>
 
+    <string name="library_empty">曲がありません。端末に音楽ファイルを追加すると、ここに表示されます。</string>
+
     <string name="media_store_query_failed">端末から音楽ファイルを読み込めませんでした。</string>
     <string name="reload">再読み込み</string>
 

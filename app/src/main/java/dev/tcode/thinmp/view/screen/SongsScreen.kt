@@ -11,6 +11,7 @@ import dev.tcode.thinmp.R
 import dev.tcode.thinmp.view.collapsingTopAppBar.ColumnCollapsingTopAppBarView
 import dev.tcode.thinmp.view.dropdownMenu.FavoriteSongDropdownMenuItemView
 import dev.tcode.thinmp.view.dropdownMenu.PlaylistDropdownMenuItemView
+import dev.tcode.thinmp.view.empty.EmptyLibraryView
 import dev.tcode.thinmp.view.layout.CommonLayoutView
 import dev.tcode.thinmp.view.row.DropdownMenuView
 import dev.tcode.thinmp.view.row.MediaRowView
@@ -27,6 +28,11 @@ fun SongsScreen(viewModel: SongsViewModel = hiltViewModel()) {
 
     CommonLayoutView(isVisiblePlayer) { showPlaylistRegisterPopup ->
         ColumnCollapsingTopAppBarView(stringResource(R.string.songs)) {
+            if (uiState.loaded && uiState.songs.isEmpty()) {
+                item {
+                    EmptyLibraryView()
+                }
+            }
             items(uiState.songs, key = { it.id }) { song ->
                 DropdownMenuView(dropdownContent = { callback ->
                     val callbackPlaylist = {

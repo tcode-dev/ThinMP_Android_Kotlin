@@ -1,5 +1,6 @@
 package dev.tcode.thinmp.view.screen
 
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -12,6 +13,7 @@ import dev.tcode.thinmp.view.cell.AlbumCellView
 import dev.tcode.thinmp.view.cell.GridCellView
 import dev.tcode.thinmp.view.collapsingTopAppBar.GridCollapsingTopAppBarView
 import dev.tcode.thinmp.view.dropdownMenu.ShortcutDropdownMenuItemView
+import dev.tcode.thinmp.view.empty.EmptyLibraryView
 import dev.tcode.thinmp.view.layout.MiniPlayerLayoutView
 import dev.tcode.thinmp.view.nav.LocalNavigator
 import dev.tcode.thinmp.view.row.DropdownMenuView
@@ -31,6 +33,11 @@ fun AlbumsScreen(viewModel: AlbumsViewModel = hiltViewModel()) {
 
     MiniPlayerLayoutView {
         GridCollapsingTopAppBarView(title = stringResource(R.string.albums), columns = CustomGridCellsFixed(spanCount), spanCount) {
+            if (uiState.loaded && uiState.albums.isEmpty()) {
+                item(span = { GridItemSpan(spanCount) }) {
+                    EmptyLibraryView()
+                }
+            }
             itemsIndexed(uiState.albums, key = { _, album -> album.id }) { index, album ->
                 DropdownMenuView(dropdownContent = { callback ->
                     ShortcutDropdownMenuItemView(album.albumId, callback)
