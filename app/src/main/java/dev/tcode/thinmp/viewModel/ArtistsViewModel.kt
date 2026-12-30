@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 data class ArtistsUiState(
+    /**
+     * 一覧を一度でも読み込んだか。
+     * 画面は一覧が空ならメッセージを出すので、読み込む前の空と区別する。
+     */
+    val loaded: Boolean = false,
     val artists: List<ArtistModel> = emptyList()
 )
 
@@ -47,7 +52,7 @@ class ArtistsViewModel @Inject constructor(application: Application, private val
 
                 _uiState.update { currentState ->
                     currentState.copy(
-                        artists = artists
+                        loaded = true, artists = artists
                     )
                 }
             }

@@ -51,6 +51,8 @@
     <string name="permission_settings_advice">Turn on access to music and audio in the app settings.</string>
     <string name="permission_open_settings">Open settings</string>
 
+    <string name="library_empty">No songs found. Add music files to this device to see them here.</string>
+
     <string name="media_store_query_failed">Could not read music files from the device.</string>
     <string name="reload">Reload</string>
 
