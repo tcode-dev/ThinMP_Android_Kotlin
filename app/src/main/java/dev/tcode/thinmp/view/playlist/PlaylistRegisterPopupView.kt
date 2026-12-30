@@ -24,7 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +48,8 @@ import dev.tcode.thinmp.viewModel.PlaylistsViewModel
 @Composable
 fun PlaylistRegisterPopupView(songId: SongId, callback: () -> Unit, viewModel: PlaylistsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
-    var isCreate by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
+    var isCreate by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
 
     CustomLifecycleEventObserver(viewModel)
 

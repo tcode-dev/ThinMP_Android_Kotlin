@@ -25,7 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -46,7 +46,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.tcode.thinmp.R
 import dev.tcode.thinmp.config.RepeatState
 import dev.tcode.thinmp.constant.StyleConstant
-import dev.tcode.thinmp.model.media.valueObject.SongId
 import dev.tcode.thinmp.view.button.BackButtonView
 import dev.tcode.thinmp.view.image.ImageView
 import dev.tcode.thinmp.view.nav.LocalNavigator
@@ -55,6 +54,7 @@ import dev.tcode.thinmp.view.title.PrimaryTitleView
 import dev.tcode.thinmp.view.title.SecondaryTitleView
 import dev.tcode.thinmp.view.util.CustomLifecycleEventObserver
 import dev.tcode.thinmp.view.util.OnEvent
+import dev.tcode.thinmp.view.util.SongIdSaver
 import dev.tcode.thinmp.view.util.isHeightMedium
 import dev.tcode.thinmp.view.util.maxSize
 import dev.tcode.thinmp.view.util.minSize
@@ -67,7 +67,7 @@ fun PlayerScreen(viewModel: PlayerViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
     // ポップアップは開いたときの曲を保持し、閉じている間はnullにする。
     // uiState.songIdを渡すと、開いている間に次の曲へ進んだときにその曲が追加されてしまう。
-    val popupSongId = remember { mutableStateOf<SongId?>(null) }
+    val popupSongId = rememberSaveable(stateSaver = SongIdSaver) { mutableStateOf(null) }
     val minSize = minSize()
     val maxSize = maxSize()
     val isHeightMedium = isHeightMedium()
