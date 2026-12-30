@@ -34,8 +34,7 @@ import dev.tcode.thinmp.model.media.valueObject.ArtistId
 /**
  * CommonLayoutViewが持つ「ポップアップを開いた曲のid」は、
  * CommonLayoutViewが再composeされても失われてはいけない。
- * SongId("")に戻ると、どの曲にも解決しない行がplaylist_songsに書き込まれ、
- * 追加したはずの曲が次の読み込みで消える。
+ * 失われると、ポップアップが閉じるか、開いた曲とは違う行がplaylist_songsに書き込まれる。
  *
  * 再composeのきっかけは、ポップアップを開いている間に
  * 再生開始などでisVisibleMiniPlayerが切り替わること。
