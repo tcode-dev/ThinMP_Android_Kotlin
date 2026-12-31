@@ -74,8 +74,7 @@ View → ViewModel → PlaybackController → MusicService      (再生。MediaS
   スキーマは`app/schemas/`に書き出す。
   アプリは未リリースなので、スキーマの変更はバージョン1のまま直接変更し、書き出したスキーマを作り直す。`Migration`は書かない。
   リリース後はこれが安全でなくなる。`fallbackToDestructiveMigration()`がないので、スキーマを変えるたびにバージョンを上げ、`AppDatabase`に`Migration`を追加する必要がある
-- **設定**:DataStore Preferences(リピート、シャッフル、メニューの表示)。
-  再生を再開するための最後のキューは、別のファイルに`PlaybackQueueStore`が保存する
+- **設定**:DataStore Preferences(リピート、シャッフル、メニューの表示)
 - **非同期**:Kotlin Coroutines。RoomとMediaStoreのI/Oはすべてメインスレッドの外で行う
 
 ### ライブラリのAPIを調べる
@@ -153,8 +152,7 @@ app/src/main/java/dev/tcode/thinmp/
   再読み込みで変わりうる表示用のフィールドを読まないからだ。
   変化を追う必要がある値は、`pointerInput`のkeyではなく`rememberUpdatedState`で読む
 - `catch`は、特定の例外に特定の回復方法があるところにだけ書く。
-  今そういう場所は、`MediaStoreQueryException`を捕まえる2か所だけだ。
-  ViewModelの読み込みと、`MusicService`が保存したキューを読む`loadQueue()`(再開するものがないときと同じに扱う)。
+  今そういう場所は、ViewModelの読み込みで`MediaStoreQueryException`を捕まえるところだけだ。
   `ContentResolver.query()`はプロバイダーが見つからないか失敗すると`null`を返し(0件なら0件のCursorが返る)、
   `MediaStoreRepository`はそれを空の一覧にせず`MediaStoreQueryException`を投げる。
   サービスは捕まえず、MediaStoreを読むViewModelの`load()`が`MediaStoreFailure.catching { }`で包んで失敗の状態を立てる。
