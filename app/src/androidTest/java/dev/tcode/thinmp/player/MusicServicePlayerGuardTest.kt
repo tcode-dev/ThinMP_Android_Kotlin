@@ -61,8 +61,6 @@ class MusicServicePlayerGuardTest {
 
         // 前のテストのサービスがキューを持ったまま残っていると、まだ何も受け取っていない状態を確かめられない。
         MusicServiceWatcher.stopAndAwait(context, timeoutMs)
-        // 保存したキューが残っていると、再生の操作でそこから再開する。
-        runBlocking { PlaybackQueueStore(context).save(StoredQueue(emptyList(), 0, 0)) }
 
         // 再生でサービスがフォアグラウンドになるため、アプリを前面に出しておく。
         // バックグラウンドからのフォアグラウンド化はプラットフォームに拒否される。
