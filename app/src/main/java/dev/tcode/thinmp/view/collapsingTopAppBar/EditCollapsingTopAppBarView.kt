@@ -15,14 +15,14 @@ import dev.tcode.thinmp.view.topAppBar.EditTopAppBarView
 import dev.tcode.thinmp.view.util.EmptyTopAppBarView
 
 @Composable
-fun EditCollapsingTopAppBarView(enabled: Boolean, callback: () -> Unit, content: LazyListScope.() -> Unit) {
+fun EditCollapsingTopAppBarView(enabled: Boolean, saving: Boolean, callback: () -> Unit, content: LazyListScope.() -> Unit) {
     val lazyListState = rememberLazyListState()
     // オフセットは先頭に見えている項目の中での値で、行の境目で0に戻る。
     // 2行目以降が先頭にあるときは、オフセットに関係なく背景を出す。
     val visible = remember { derivedStateOf { lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 1 } }
 
     Box(Modifier.zIndex(1F)) {
-        EditTopAppBarView(visible = visible.value, enabled = enabled, callback)
+        EditTopAppBarView(visible = visible.value, enabled = enabled, saving = saving, callback)
     }
     LazyColumn(state = lazyListState) {
         item {

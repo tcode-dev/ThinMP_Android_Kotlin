@@ -1,5 +1,6 @@
 package dev.tcode.thinmp.view.topAppBar
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,10 +39,14 @@ private const val DISABLED_ALPHA = 0.38F
  * [enabled]は完了ボタンだけに効く。
  * 一覧の読み込み前に保存すると空の一覧で上書きしてしまうので、読み込みが終わるまで無効にし、
  * 見た目も無効にする。
+ * [saving]の間は、キャンセルも戻るキーも戻るジェスチャーも無視し、保存が終わって画面が閉じるのを待つ。
+ * 保存はふつう一瞬で終わるので、ちらつかないようにキャンセルの見た目は変えない。
  */
 @Composable
-fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) {
+fun EditTopAppBarView(visible: Boolean, enabled: Boolean, saving: Boolean, callback: () -> Unit) {
     val navigator = LocalNavigator.current
+
+    BackHandler(enabled = saving) {}
 
     Box {
         AnimatedVisibility(
@@ -67,7 +72,7 @@ fun EditTopAppBarView(visible: Boolean, enabled: Boolean, callback: () -> Unit) 
                 modifier = Modifier
                     .align(alignment = Alignment.CenterStart)
                     .clip(RoundedCornerShape(StyleConstant.IMAGE_CORNER_SIZE.dp))
-                    .clickable { navigator.back() }
+                    .clickable(enabled = !saving) { navigator.back() }
                     .editButtonSize()) {
                 Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.primary)
             }

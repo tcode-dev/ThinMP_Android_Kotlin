@@ -32,7 +32,7 @@ class EditTopAppBarViewTouchTargetTest {
     fun setUp() {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigator provides Navigator(rememberNavController())) {
-                EditTopAppBarView(visible = true, enabled = true, callback = {})
+                EditTopAppBarView(visible = true, enabled = true, saving = false, callback = {})
             }
         }
     }

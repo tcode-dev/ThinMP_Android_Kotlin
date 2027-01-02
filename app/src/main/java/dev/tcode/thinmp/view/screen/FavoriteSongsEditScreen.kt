@@ -24,7 +24,7 @@ fun FavoriteSongsEditScreen(viewModel: FavoriteSongsEditViewModel = hiltViewMode
     OnEvent(viewModel.saved) { navigator.backFromEvent() }
 
     ConstraintLayout(Modifier.fillMaxSize()) {
-        EditCollapsingTopAppBarView(uiState.loaded, callback) {
+        EditCollapsingTopAppBarView(uiState.loaded, uiState.saving, callback) {
             items(uiState.songs, key = { it.id }) { song ->
                 SwipeToDismissView(callback = { viewModel.removeSong(song.songId) }) {
                     MediaRowView(song.name, song.artistName, song.getImageUri())

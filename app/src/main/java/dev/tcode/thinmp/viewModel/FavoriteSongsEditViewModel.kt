@@ -17,16 +17,15 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 /**
- * `loaded`が必要な理由はPlaylistsEditUiStateを参照。
+ * `loaded`と`saving`が必要な理由はPlaylistsEditUiStateを参照。
  */
 data class FavoriteSongsEditUiState(
-    val songs: List<SongModel> = emptyList(), val loaded: Boolean = false
+    val songs: List<SongModel> = emptyList(), val loaded: Boolean = false, val saving: Boolean = false
 )
 
 @HiltViewModel
 class FavoriteSongsEditViewModel @Inject constructor(application: Application, private val mediaStoreFailure: MediaStoreFailure) : AndroidViewModel(application), FavoriteSongRegister {
     private var loadJob: Job? = null
-    private var saveJob: Job? = null
 
     private val _uiState = MutableStateFlow(FavoriteSongsEditUiState())
     val uiState: StateFlow<FavoriteSongsEditUiState> = _uiState.asStateFlow()
@@ -70,10 +69,12 @@ class FavoriteSongsEditViewModel @Inject constructor(application: Application, p
      * PlaylistsEditViewModel.save()を参照。
      */
     fun save() {
-        if (saveJob != null) return
+        if (uiState.value.saving) return
         if (!uiState.value.loaded) return
 
-        saveJob = viewModelScope.launch {
+        _uiState.update { it.copy(saving = true) }
+
+        viewModelScope.launch {
             replaceFavoriteSongs(uiState.value.songs.map { it.songId })
             saved.emit(Unit)
         }

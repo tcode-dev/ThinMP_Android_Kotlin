@@ -19,16 +19,15 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 /**
- * `loaded`が必要な理由はPlaylistsEditUiStateを参照。
+ * `loaded`と`saving`が必要な理由はPlaylistsEditUiStateを参照。
  */
 data class MainEditUiState(
-    val menu: List<MainMenuItem> = emptyList(), val shortcuts: List<ShortcutModel> = emptyList(), val recentlyAlbumsVisibility: Boolean = true, val shortcutVisibility: Boolean = true, val loaded: Boolean = false
+    val menu: List<MainMenuItem> = emptyList(), val shortcuts: List<ShortcutModel> = emptyList(), val recentlyAlbumsVisibility: Boolean = true, val shortcutVisibility: Boolean = true, val loaded: Boolean = false, val saving: Boolean = false
 )
 
 @HiltViewModel
 class MainEditViewModel @Inject constructor(application: Application, private val mediaStoreFailure: MediaStoreFailure) : AndroidViewModel(application), ShortcutRegister {
     private var loadJob: Job? = null
-    private var saveJob: Job? = null
 
     private val _uiState = MutableStateFlow(MainEditUiState())
     val uiState: StateFlow<MainEditUiState> = _uiState.asStateFlow()
@@ -109,13 +108,15 @@ class MainEditViewModel @Inject constructor(application: Application, private va
      * 状態は最初に1回だけ読み、完了を押した時点の設定を保存する。
      */
     fun save() {
-        if (saveJob != null) return
+        if (uiState.value.saving) return
 
         val state = uiState.value
 
         if (!state.loaded) return
 
-        saveJob = viewModelScope.launch {
+        _uiState.update { it.copy(saving = true) }
+
+        viewModelScope.launch {
             val config = ConfigStore(getApplication())
 
             state.menu.forEach {

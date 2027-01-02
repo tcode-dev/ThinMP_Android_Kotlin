@@ -48,7 +48,7 @@ class EditCollapsingTopAppBarViewInsetTest {
         composeTestRule.runOnUiThread { WindowCompat.setDecorFitsSystemWindows(composeTestRule.activity.window, false) }
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigator provides NoNavigator) {
-                EditCollapsingTopAppBarView(enabled = true, callback = {}) {
+                EditCollapsingTopAppBarView(enabled = true, saving = false, callback = {}) {
                     items(rowCount) { Text("row $it", Modifier.height(StyleConstant.ROW_HEIGHT.dp)) }
                 }
             }
