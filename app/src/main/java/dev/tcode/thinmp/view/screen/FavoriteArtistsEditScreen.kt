@@ -24,7 +24,7 @@ fun FavoriteArtistsEditScreen(viewModel: FavoriteArtistsEditViewModel = hiltView
     OnEvent(viewModel.saved) { navigator.backFromEvent() }
 
     ConstraintLayout(Modifier.fillMaxSize()) {
-        EditCollapsingTopAppBarView(uiState.loaded, callback) {
+        EditCollapsingTopAppBarView(uiState.loaded, uiState.saving, callback) {
             items(uiState.artists, key = { it.id }) { artist ->
                 SwipeToDismissView(callback = { viewModel.removeArtist(artist.artistId) }) {
                     PlainRowView(artist.name)

@@ -201,6 +201,8 @@ app/src/main/java/dev/tcode/thinmp/
   共通化すると、`cancel()`1つを隠すためにすべての継承関係に新しい基底クラスが要り、
   しかも`viewModelScope.launch`を直接呼ぶことは防げない。`loadJob`を基底クラスに移さないこと
 - 編集画面は`OneShotEvent`/`OnEvent`で保存し、書き込みが終わってから画面を離れる。
+  保存中(`saving`)は、キャンセルも戻るキーも戻るジェスチャーも受け付けない。
+  途中で離れると、ViewModelの破棄で保存がキャンセルされうる。
   すぐに閉じるもの(ドロップダウンメニュー、プレイリストのポップアップ)から始める書き込みは、
   `rememberCoroutineScope()`ではなく`viewModelScope`で行う
 - ドロップダウンメニューの項目は、`produceState(initialValue, id)`で状態を読み、effectと状態のkeyを揃える。

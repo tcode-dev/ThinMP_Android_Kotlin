@@ -23,15 +23,18 @@ import javax.inject.Inject
  *
  * 一覧が空かどうかでは判断できない。
  * ユーザーがすべてスワイプで消した場合も一覧は空になる。
+ *
+ * `saving`は完了を押してから画面が閉じるまでtrueで、その間は戻る操作を受け付けない。
+ * 保存の途中で画面を離れると、ViewModelが破棄されて保存がキャンセルされうる。
+ * 保存が終わってもfalseに戻さない。
  */
 data class PlaylistsEditUiState(
-    val playlists: List<PlaylistModel> = emptyList(), val loaded: Boolean = false
+    val playlists: List<PlaylistModel> = emptyList(), val loaded: Boolean = false, val saving: Boolean = false
 )
 
 @HiltViewModel
 class PlaylistsEditViewModel @Inject constructor(application: Application) : AndroidViewModel(application), PlaylistRegister {
     private var loadJob: Job? = null
-    private var saveJob: Job? = null
 
     private val _uiState = MutableStateFlow(PlaylistsEditUiState())
     val uiState: StateFlow<PlaylistsEditUiState> = _uiState.asStateFlow()
@@ -82,10 +85,12 @@ class PlaylistsEditViewModel @Inject constructor(application: Application) : And
      * 2回目を保存するとbackFromEvent()がもう一度呼ばれ、前の画面まで閉じてしまう。
      */
     fun save() {
-        if (saveJob != null) return
+        if (uiState.value.saving) return
         if (!uiState.value.loaded) return
 
-        saveJob = viewModelScope.launch {
+        _uiState.update { it.copy(saving = true) }
+
+        viewModelScope.launch {
             reorderPlaylists(uiState.value.playlists.map { it.id })
             saved.emit(Unit)
         }

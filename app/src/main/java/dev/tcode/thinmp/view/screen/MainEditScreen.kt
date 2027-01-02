@@ -28,7 +28,7 @@ fun MainEditScreen(viewModel: MainEditViewModel = hiltViewModel()) {
     OnEvent(viewModel.saved) { navigator.backFromEvent() }
 
     ConstraintLayout(Modifier.fillMaxSize()) {
-        EditCollapsingTopAppBarView(uiState.loaded, callback) {
+        EditCollapsingTopAppBarView(uiState.loaded, uiState.saving, callback) {
             items(uiState.menu, key = { it.route }) { item ->
                 EditRowView(stringResource(item.id), item.visibility) { viewModel.setMainMenuVisibility(item.route) }
             }

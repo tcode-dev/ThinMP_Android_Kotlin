@@ -24,7 +24,7 @@ fun PlaylistsEditScreen(viewModel: PlaylistsEditViewModel = hiltViewModel()) {
     OnEvent(viewModel.saved) { navigator.backFromEvent() }
 
     ConstraintLayout(Modifier.fillMaxSize()) {
-        EditCollapsingTopAppBarView(uiState.loaded, doneCallback) {
+        EditCollapsingTopAppBarView(uiState.loaded, uiState.saving, doneCallback) {
             items(uiState.playlists, key = { it.id.id }) { playlist ->
                 SwipeToDismissView(callback = { viewModel.removePlaylist(playlist.id) }) {
                     PlainRowView(playlist.primaryText)

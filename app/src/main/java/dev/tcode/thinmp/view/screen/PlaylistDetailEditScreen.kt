@@ -34,7 +34,7 @@ fun PlaylistDetailEditScreen(id: PlaylistId, viewModel: PlaylistDetailEditViewMo
 
     ConstraintLayout(Modifier.fillMaxSize()) {
         // 名前のないプレイリストは一覧で見分けられないので、作成のポップアップと同じく空の名前では保存させない。
-        EditCollapsingTopAppBarView(uiState.loaded && uiState.primaryText.isNotBlank(), doneCallback) {
+        EditCollapsingTopAppBarView(uiState.loaded && uiState.primaryText.isNotBlank(), uiState.saving, doneCallback) {
             item {
                 // 読み込みが終わると名前を上書きするので、それまでは入力させない。
                 OutlinedTextField(
